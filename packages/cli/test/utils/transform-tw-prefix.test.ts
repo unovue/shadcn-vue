@@ -1,3 +1,4 @@
+import { resolve } from 'pathe'
 import { expect, it } from 'vitest'
 import { transform } from '../../src/utils/transformers'
 import { applyPrefixesCss } from '../../src/utils/transformers/transform-tw-prefix'
@@ -143,4 +144,61 @@ it('transform tailwind prefix', async () => {
       'tw-',
     ),
   ).toMatchSnapshot()
+})
+
+it('does not prefix values compared in cn() conditions', async () => {
+  const raw = `<script setup lang="ts">
+import { computed } from 'vue'
+import { cn } from '@/lib/utils'
+
+const props = defineProps<{ size?: 'sm' | 'md', position?: 'popper' | 'item-aligned', isActive?: boolean }>()
+const contentClass = computed(() => cn('relative', props.position === 'popper' && 'translate-y-1'))
+</script>
+
+<template>
+  <a
+    :class="cn(
+      'flex h-7',
+      size === 'sm' && 'text-xs',
+      size !== 'sm' && 'text-sm',
+      isActive || 'opacity-50',
+      contentClass ?? 'static',
+    )"
+  >
+    <slot />
+  </a>
+</template>
+`
+  const config = {
+    tailwind: {
+      baseColor: 'stone',
+      prefix: 'tw-',
+    },
+    aliases: {
+      components: '@/components',
+      utils: '@/lib/utils',
+    },
+  }
+
+  const v3 = await transform({ filename: 'app.vue', raw, config })
+  expect(v3).toContain(`props.position === "popper" && 'tw-translate-y-1'`)
+  expect(v3).toContain(`size === 'sm' && 'tw-text-xs'`)
+  expect(v3).toContain(`size !== 'sm' && 'tw-text-sm'`)
+  expect(v3).toContain(`isActive || 'tw-opacity-50'`)
+  expect(v3).toContain(`contentClass ?? 'tw-static'`)
+
+  const v4 = await transform({
+    filename: 'app.vue',
+    raw,
+    config: {
+      ...config,
+      tailwind: { ...config.tailwind, prefix: 'tw' },
+      resolvedPaths: { cwd: resolve(__dirname, '../fixtures/frameworks/vite') },
+    },
+  })
+  expect(v4).toContain(`props.position === "popper" && 'tw:translate-y-1'`)
+  expect(v4).toContain(`size === 'sm' && 'tw:text-xs'`)
+  expect(v4).toContain(`size !== 'sm' && 'tw:text-sm'`)
+  expect(v4).toContain(`isActive || 'tw:opacity-50'`)
+  expect(v4).toContain(`contentClass ?? 'tw:static'`)
 })
