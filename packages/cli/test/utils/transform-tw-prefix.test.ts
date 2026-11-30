@@ -153,6 +153,7 @@ import { cn } from '@/lib/utils'
 
 const props = defineProps<{ size?: 'sm' | 'md', position?: 'popper' | 'item-aligned', isActive?: boolean }>()
 const contentClass = computed(() => cn('relative', props.position === 'popper' && 'translate-y-1'))
+const labelClass = computed(() => cn('relative', (props.size ?? 'sm') === 'sm' && 'text-xs'))
 </script>
 
 <template>
@@ -161,6 +162,7 @@ const contentClass = computed(() => cn('relative', props.position === 'popper' &
       'flex h-7',
       size === 'sm' && 'text-xs',
       size !== 'sm' && 'text-sm',
+      (size ?? 'sm') === 'sm' && 'font-medium',
       isActive || 'opacity-50',
       contentClass ?? 'static',
     )"
@@ -184,6 +186,8 @@ const contentClass = computed(() => cn('relative', props.position === 'popper' &
   expect(v3).toContain(`props.position === "popper" && 'tw-translate-y-1'`)
   expect(v3).toContain(`size === 'sm' && 'tw-text-xs'`)
   expect(v3).toContain(`size !== 'sm' && 'tw-text-sm'`)
+  expect(v3).toContain(`(props.size ?? "sm") === "sm" && 'tw-text-xs'`)
+  expect(v3).toContain(`(size ?? 'sm') === 'sm' && 'tw-font-medium'`)
   expect(v3).toContain(`isActive || 'tw-opacity-50'`)
   expect(v3).toContain(`contentClass ?? 'tw-static'`)
 
@@ -199,6 +203,8 @@ const contentClass = computed(() => cn('relative', props.position === 'popper' &
   expect(v4).toContain(`props.position === "popper" && 'tw:translate-y-1'`)
   expect(v4).toContain(`size === 'sm' && 'tw:text-xs'`)
   expect(v4).toContain(`size !== 'sm' && 'tw:text-sm'`)
+  expect(v4).toContain(`(props.size ?? "sm") === "sm" && 'tw:text-xs'`)
+  expect(v4).toContain(`(size ?? 'sm') === 'sm' && 'tw:font-medium'`)
   expect(v4).toContain(`isActive || 'tw:opacity-50'`)
   expect(v4).toContain(`contentClass ?? 'tw:static'`)
 })
