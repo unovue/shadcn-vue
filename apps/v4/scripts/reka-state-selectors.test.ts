@@ -49,9 +49,9 @@ assert.deepEqual(
 
 const compiler = await compile('@tailwind utilities;')
 const css = compiler.build([
-  'data-[state=open]:bg-red-500',
-  'data-[side=bottom]:data-[state=open]:bg-red-500',
+  'data-[state=open]:rotate-180',
+  'data-[side=bottom]:data-[state=open]:rotate-180',
   'group-data-[state=open]/navigation-menu-trigger:rotate-180',
 ])
 
-assert.match(css, /data-state="open"/)
+assert.equal(css.match(/data-state="open"/g)?.length, 3)
