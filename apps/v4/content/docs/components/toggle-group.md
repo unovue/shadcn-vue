@@ -94,6 +94,8 @@ name: ToggleGroupDefaultDemo
 
 ### Outline
 
+With the Reka styles, set `dir="rtl"` on `ToggleGroup` for a right-to-left layout. Joined outline items share a single border between neighbors in either direction.
+
 ::component-preview
 ---
 name: ToggleGroupDemo
