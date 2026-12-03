@@ -1,9 +1,18 @@
 import type { CodemodPlugin } from 'vue-metamorph'
 import type { TransformOpts } from '.'
 
-// Transforms cn-menu-target class based on config.menuColor.
-// If menuColor is "inverted", replaces cn-menu-target with "dark".
-// Otherwise, removes cn-menu-target entirely.
+const TRANSLUCENT_CLASSES
+  = 'animate-none! relative bg-popover/70 before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] before:backdrop-blur-2xl before:backdrop-saturate-150 **:data-[slot$=-item]:focus:bg-foreground/10 **:data-[slot$=-item]:data-highlighted:bg-foreground/10 **:data-[slot$=-separator]:bg-foreground/5 **:data-[slot$=-trigger]:focus:bg-foreground/10 **:data-[slot$=-trigger]:aria-expanded:bg-foreground/10! **:data-[variant=destructive]:focus:bg-foreground/10! **:data-[variant=destructive]:text-accent-foreground! **:data-[variant=destructive]:**:text-accent-foreground!'
+
+const MENU_CLASS_RE = /cn-menu-(?:target|translucent)/g
+
+function hasMenuClass(value: string) {
+  return value.includes('cn-menu-target') || value.includes('cn-menu-translucent')
+}
+
+// Transforms cn-menu-target and cn-menu-translucent classes based on config.menuColor.
+// If menuColor is inverted, replaces cn-menu-target with "dark"; if it is translucent, inlines the .cn-menu-translucent styles.
+// Otherwise, removes the placeholders entirely.
 export function transformMenu(opts: TransformOpts): CodemodPlugin {
   return {
     type: 'codemod',
@@ -14,19 +23,27 @@ export function transformMenu(opts: TransformOpts): CodemodPlugin {
       const { config } = opts
       const menuColor = config.menuColor
 
-      // If menuColor is not set or is "default", we remove the placeholder.
-      const replacement = menuColor === 'inverted' ? 'dark' : ''
+      const replacements: Record<string, string> = {
+        'cn-menu-target': menuColor === 'inverted' || menuColor === 'inverted-translucent' ? 'dark' : '',
+        'cn-menu-translucent': menuColor === 'default-translucent' || menuColor === 'inverted-translucent' ? TRANSLUCENT_CLASSES : '',
+      }
 
       const processClassString = (classString: string): string => {
-        if (!classString.includes('cn-menu-target')) {
+        if (!hasMenuClass(classString)) {
           return classString
         }
 
-        // Replace cn-menu-target with the replacement value.
-        let newText = classString.replace(/cn-menu-target/g, replacement)
+        let removed = false
 
-        // Clean up extra spaces if we removed the class.
-        if (!replacement) {
+        // Replace each placeholder with its replacement value.
+        let newText = classString.replace(MENU_CLASS_RE, (placeholder) => {
+          const replacement = replacements[placeholder]
+          removed ||= !replacement
+          return replacement
+        })
+
+        // Clean up extra spaces if we removed a class.
+        if (removed) {
           // Remove double spaces.
           newText = newText.replace(/\s{2,}/g, ' ')
           // Clean up leading/trailing spaces.
@@ -44,7 +61,7 @@ export function transformMenu(opts: TransformOpts): CodemodPlugin {
               return this.traverse(path)
             }
 
-            if (typeof path.node.value === 'string' && path.node.value.includes('cn-menu-target')) {
+            if (typeof path.node.value === 'string' && hasMenuClass(path.node.value)) {
               const original = path.node.value
               const processed = processClassString(original)
 
@@ -70,7 +87,7 @@ export function transformMenu(opts: TransformOpts): CodemodPlugin {
 
             // Handle string literal
             if (value.type === 'Literal' && typeof value.value === 'string') {
-              if (value.value.includes('cn-menu-target')) {
+              if (hasMenuClass(value.value)) {
                 const original = value.value
                 const processed = processClassString(original)
 
@@ -94,7 +111,7 @@ export function transformMenu(opts: TransformOpts): CodemodPlugin {
               if (node.parent?.type === 'VAttribute'
                 && node.parent.key?.type === 'VIdentifier'
                 && ['class', 'className'].includes(node.parent.key.name)) {
-                if (node.value.includes('cn-menu-target')) {
+                if (hasMenuClass(node.value)) {
                   const cleanValue = node.value.replace(/"/g, '')
                   const processed = processClassString(cleanValue)
 
@@ -110,7 +127,7 @@ export function transformMenu(opts: TransformOpts): CodemodPlugin {
             }
             // Handle bound class attributes
             else if (node.type === 'Literal' && typeof node.value === 'string') {
-              if (node.value.includes('cn-menu-target')) {
+              if (hasMenuClass(node.value)) {
                 const original = node.value
                 const processed = processClassString(original)
 
