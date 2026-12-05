@@ -19,7 +19,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
   <OTPInput
     v-slot="slotProps"
     v-bind="forwarded"
-    :container-class="cn('gap-2 flex items-center has-disabled:opacity-50', props.class)"
+    :container-class="cn('gap-2 group/input-otp flex items-center has-disabled:opacity-50', props.class)"
     data-slot="input-otp"
     :spellcheck="false"
     class="disabled:cursor-not-allowed"

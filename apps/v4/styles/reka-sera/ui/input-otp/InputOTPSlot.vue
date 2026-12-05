@@ -22,7 +22,7 @@ const slot = computed(() => context?.value.slots[props.index])
     v-bind="forwarded"
     data-slot="input-otp-slot"
     :data-active="slot?.isActive"
-    :class="cn('border-transparent border-b-input bg-transparent data-[active=true]:border-b-ring aria-invalid:border-b-destructive dark:aria-invalid:border-b-destructive/50 size-10 border text-sm transition-[color,border-color] outline-none first:rounded-none last:rounded-none relative flex items-center justify-center data-[active=true]:z-10', props.class)"
+    :class="cn('border-transparent border-b-input bg-transparent data-[active=true]:border-b-ring group-has-aria-invalid/input-otp:border-b-destructive data-[active=true]:group-has-aria-invalid/input-otp:border-b-destructive dark:group-has-aria-invalid/input-otp:border-b-destructive/50 dark:data-[active=true]:group-has-aria-invalid/input-otp:border-b-destructive/50 size-10 border text-sm transition-[color,border-color] outline-none first:rounded-none last:rounded-none relative flex items-center justify-center data-[active=true]:z-10', props.class)"
   >
     {{ slot?.char }}
     <div v-if="slot?.hasFakeCaret" class="pointer-events-none absolute inset-0 flex items-center justify-center">
