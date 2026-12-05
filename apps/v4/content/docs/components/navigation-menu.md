@@ -91,3 +91,18 @@ import {
   </NavigationMenu>
 </template>
 ```
+
+## Avatars
+
+You can place an avatar inside `NavigationMenuTrigger`. The item keeps the same height while the image loads.
+
+```vue
+<NavigationMenuItem>
+  <NavigationMenuTrigger>
+    <Avatar>
+      <AvatarImage src="/avatar.png" alt="Your profile" />
+      <AvatarFallback>AB</AvatarFallback>
+    </Avatar>
+  </NavigationMenuTrigger>
+</NavigationMenuItem>
+```
