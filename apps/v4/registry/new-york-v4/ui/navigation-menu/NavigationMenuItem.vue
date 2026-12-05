@@ -14,7 +14,7 @@ const delegatedProps = reactiveOmit(props, "class")
   <NavigationMenuItem
     data-slot="navigation-menu-item"
     v-bind="delegatedProps"
-    :class="cn('relative inline-flex', props.class)"
+    :class="cn('relative inline-flex group-data-[viewport=false]/navigation-menu:flex-col', props.class)"
   >
     <slot />
   </NavigationMenuItem>
