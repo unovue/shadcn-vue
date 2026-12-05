@@ -176,3 +176,15 @@ name: InputOTPFormDemo
 description: An input OTP component used within a form.
 ---
 ::
+
+## Invalid state
+
+Set `aria-invalid` on `InputOTP` to show the error state on its slots.
+
+```vue
+<InputOTP :maxlength="6" aria-invalid="true">
+  <InputOTPGroup>
+    <InputOTPSlot v-for="index in 6" :key="index" :index="index - 1" />
+  </InputOTPGroup>
+</InputOTP>
+```
