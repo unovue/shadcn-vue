@@ -24,7 +24,7 @@
     },
     {
       "path": "styles/reka-mira/ui/navigation-menu/NavigationMenuItem.vue",
-      "content": "<script setup lang=\"ts\">\nimport type { NavigationMenuItemProps } from 'reka-ui'\nimport type { HTMLAttributes } from 'vue'\nimport { reactiveOmit } from '@vueuse/core'\nimport { cn } from 'cn'\nimport { NavigationMenuItem } from 'reka-ui'\n\nconst props = defineProps<NavigationMenuItemProps & { class?: HTMLAttributes['class'] }>()\n\nconst delegatedProps = reactiveOmit(props, 'class')\n</script>\n\n<template>\n  <NavigationMenuItem\n    data-slot=\"navigation-menu-item\"\n    v-bind=\"delegatedProps\"\n    :class=\"cn('relative', props.class)\"\n  >\n    <slot />\n  </NavigationMenuItem>\n</template>\n",
+      "content": "<script setup lang=\"ts\">\nimport type { NavigationMenuItemProps } from 'reka-ui'\nimport type { HTMLAttributes } from 'vue'\nimport { reactiveOmit } from '@vueuse/core'\nimport { cn } from 'cn'\nimport { NavigationMenuItem } from 'reka-ui'\n\nconst props = defineProps<NavigationMenuItemProps & { class?: HTMLAttributes['class'] }>()\n\nconst delegatedProps = reactiveOmit(props, 'class')\n</script>\n\n<template>\n  <NavigationMenuItem\n    data-slot=\"navigation-menu-item\"\n    v-bind=\"delegatedProps\"\n    :class=\"cn('relative inline-flex group-data-[viewport=false]/navigation-menu:flex-col', props.class)\"\n  >\n    <slot />\n  </NavigationMenuItem>\n</template>\n",
       "type": "registry:ui"
     },
     {
