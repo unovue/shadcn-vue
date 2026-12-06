@@ -7,6 +7,8 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# .nuxt
+.env
 node_modules
 .DS_Store
 dist
@@ -31,3 +33,9 @@ coverage
 test-results/
 playwright-report/
 vite.config.ts.timestamp*
+
+**/.vitepress/cache/*
+**/.vitepress/.temp
+**/temp.json
+
+.claude/*
