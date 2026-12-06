@@ -125,20 +125,20 @@ const value2 = ref("000000")
         <FieldDescription>
           Example showing the invalid error state.
         </FieldDescription>
-        <InputOTP id="invalid" v-model="value2" :maxlength="6">
+        <InputOTP id="invalid" v-model="value2" :maxlength="6" aria-invalid="true">
           <InputOTPGroup>
-            <InputOTPSlot :index="0" :aria-invalid="true" />
-            <InputOTPSlot :index="1" :aria-invalid="true" />
+            <InputOTPSlot :index="0" />
+            <InputOTPSlot :index="1" />
           </InputOTPGroup>
           <InputOTPSeparator />
           <InputOTPGroup>
-            <InputOTPSlot :index="2" :aria-invalid="true" />
-            <InputOTPSlot :index="3" :aria-invalid="true" />
+            <InputOTPSlot :index="2" />
+            <InputOTPSlot :index="3" />
           </InputOTPGroup>
           <InputOTPSeparator />
           <InputOTPGroup>
-            <InputOTPSlot :index="4" :aria-invalid="true" />
-            <InputOTPSlot :index="5" :aria-invalid="true" />
+            <InputOTPSlot :index="4" />
+            <InputOTPSlot :index="5" />
           </InputOTPGroup>
         </InputOTP>
         <FieldError :errors="[{ message: 'Invalid code. Please try again.' }]" />

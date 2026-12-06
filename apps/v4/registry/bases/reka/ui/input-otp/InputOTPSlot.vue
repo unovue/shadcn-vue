@@ -3,7 +3,7 @@ import type { HTMLAttributes } from "vue"
 import { reactiveOmit } from "@vueuse/core"
 import { cn } from "cn"
 import { useForwardProps } from "reka-ui"
-import { computed } from "vue"
+import { computed, inject, useAttrs } from "vue"
 import { useVueOTPContext } from "vue-input-otp"
 
 const props = defineProps<{ index: number, class?: HTMLAttributes["class"] }>()
@@ -13,8 +13,11 @@ const delegatedProps = reactiveOmit(props, "class")
 const forwarded = useForwardProps(delegatedProps)
 
 const context = useVueOTPContext()
+const attrs = useAttrs()
+const rootAriaInvalid = inject<{ value: unknown } | null>("inputOTPAriaInvalid", null)
 
 const slot = computed(() => context?.value.slots[props.index])
+const ariaInvalid = computed(() => attrs["aria-invalid"] ?? rootAriaInvalid?.value)
 </script>
 
 <template>
@@ -22,6 +25,7 @@ const slot = computed(() => context?.value.slots[props.index])
     v-bind="forwarded"
     data-slot="input-otp-slot"
     :data-active="slot?.isActive"
+    :aria-invalid="ariaInvalid"
     :class="cn('cn-input-otp-slot relative flex items-center justify-center data-[active=true]:z-10', props.class)"
   >
     {{ slot?.char }}
