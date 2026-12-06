@@ -73,6 +73,21 @@ describe('applyRtlMapping', () => {
     expect(applyRtlMapping('rounded-tl-md')).toBe('rounded-ss-md')
     expect(applyRtlMapping('rounded-br-lg')).toBe('rounded-ee-lg')
   })
+
+  it('keeps sidebar side classes logical (already start/end/border-s/border-e)', () => {
+    // Sidebar and sheet sources use logical side classes, so the CLI must leave them unchanged.
+    const sidebarSide = 'group-data-[side=left]:border-e group-data-[side=right]:border-s'
+    expect(applyRtlMapping(sidebarSide)).toBe(sidebarSide)
+    expect(applyRtlMapping('start-0 group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]'))
+      .toBe('start-0 group-data-[collapsible=offcanvas]:start-[calc(var(--sidebar-width)*-1)]')
+    expect(applyRtlMapping('group-data-[side=left]:-end-4 group-data-[side=right]:start-0'))
+      .toBe('group-data-[side=left]:-end-4 group-data-[side=right]:start-0')
+  })
+
+  it('still maps physical sidebar border classes outside side variants', () => {
+    expect(applyRtlMapping('border-r')).toBe('border-e')
+    expect(applyRtlMapping('border-l')).toBe('border-s')
+  })
 })
 
 describe('transformRtl', () => {
