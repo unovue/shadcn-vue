@@ -4,6 +4,7 @@ import type { HTMLAttributes } from "vue"
 import { reactiveOmit, useVModel } from "@vueuse/core"
 import { cn } from "cn"
 import { IconPlaceholder } from "@/registry/bases/reka/components/icon-placeholder"
+import { provideNativeSelectContext } from "."
 
 defineOptions({
   inheritAttrs: false,
@@ -24,7 +25,9 @@ const modelValue = useVModel(props, "modelValue", emit, {
   defaultValue: "",
 })
 
-const delegatedProps = reactiveOmit(props, "class", "size")
+provideNativeSelectContext({ modelValue })
+
+const delegatedProps = reactiveOmit(props, "class", "size", "modelValue")
 </script>
 
 <template>

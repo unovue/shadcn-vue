@@ -4,6 +4,7 @@ import type { HTMLAttributes } from "vue"
 import { ChevronDownIcon } from "@lucide/vue"
 import { reactiveOmit, useVModel } from "@vueuse/core"
 import { cn } from "cn"
+import { provideNativeSelectContext } from "."
 
 defineOptions({
   inheritAttrs: false,
@@ -20,7 +21,9 @@ const modelValue = useVModel(props, "modelValue", emit, {
   defaultValue: "",
 })
 
-const delegatedProps = reactiveOmit(props, "class")
+provideNativeSelectContext({ modelValue })
+
+const delegatedProps = reactiveOmit(props, "class", "modelValue")
 </script>
 
 <template>
