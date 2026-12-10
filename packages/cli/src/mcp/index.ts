@@ -153,7 +153,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
     switch (request.params.name) {
       case 'get_project_registries': {
-        const config = await getMcpConfig(process.cwd())
+        const config = await getMcpConfig()
 
         if (!config?.registries) {
           return {
@@ -207,7 +207,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           query: args.query,
           limit: args.limit,
           offset: args.offset,
-          config: await getMcpConfig(process.cwd()),
+          config: await getMcpConfig(),
           useCache: false,
         })
 
@@ -251,7 +251,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const results = await searchRegistries(args.registries, {
           limit: args.limit,
           offset: args.offset,
-          config: await getMcpConfig(process.cwd()),
+          config: await getMcpConfig(),
           useCache: false,
         })
 
@@ -287,7 +287,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
         const args = inputSchema.parse(request.params.arguments)
         const registryItems = await getRegistryItems(args.items, {
-          config: await getMcpConfig(process.cwd()),
+          config: await getMcpConfig(),
           useCache: false,
         })
 

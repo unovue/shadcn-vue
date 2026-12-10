@@ -1,17 +1,32 @@
 import type { z } from 'zod'
 import type { registryItemSchema, searchResultsSchema } from '@/src/schema'
 import { detectPackageManager } from 'nypm'
+import path from 'pathe'
 import { getRegistriesConfig } from '@/src/registry/api'
 
 const SHADCN_CLI_COMMAND = 'shadcn-vue'
 
+let projectCwd: string | undefined
+
+/**
+ * Sets the project directory the MCP tools read `components.json` from and
+ * detect the package manager in. Defaults to the process working directory.
+ */
+export function setMcpCwd(cwd: string) {
+  projectCwd = path.resolve(cwd)
+}
+
+export function getMcpCwd() {
+  return projectCwd ?? process.cwd()
+}
+
 export async function npxShadcnVue(command: string) {
-  const packageRunner = await detectPackageManager(process.cwd())
+  const packageRunner = await detectPackageManager(getMcpCwd())
 
   return `${packageRunner?.name} ${SHADCN_CLI_COMMAND} ${command}`
 }
 
-export async function getMcpConfig(cwd = process.cwd()) {
+export async function getMcpConfig(cwd = getMcpCwd()) {
   const config = await getRegistriesConfig(cwd)
 
   return {
