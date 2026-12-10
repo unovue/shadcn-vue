@@ -1,3 +1,4 @@
+import type { CallToolRequest } from '@modelcontextprotocol/sdk/types.js'
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import {
   CallToolRequestSchema,
@@ -17,20 +18,41 @@ import {
   npxShadcnVue,
 } from './utils'
 
-export const server = new Server(
-  {
-    name: 'shadcnVue',
-    version: '1.0.0',
-  },
-  {
-    capabilities: {
-      resources: {},
-      tools: {},
-    },
-  },
-)
+export interface CreateServerOptions {
+  /**
+   * The project directory. Tools read components.json and detect the package
+   * manager from here. Defaults to `process.cwd()`.
+   */
+  cwd?: string
+}
 
-server.setRequestHandler(ListToolsRequestSchema, async () => {
+/**
+ * Creates a shadcn-vue MCP server with every tool registered.
+ */
+export function createServer(options: CreateServerOptions = {}) {
+  const server = new Server(
+    {
+      name: 'shadcnVue',
+      version: '1.0.0',
+    },
+    {
+      capabilities: {
+        resources: {},
+        tools: {},
+      },
+    },
+  )
+
+  server.setRequestHandler(ListToolsRequestSchema, listTools)
+  server.setRequestHandler(CallToolRequestSchema, request =>
+    callTool(request, options.cwd ?? process.cwd()))
+
+  return server
+}
+
+export const server = createServer()
+
+async function listTools() {
   return {
     tools: [
       {
@@ -143,9 +165,9 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
     ],
   }
-})
+}
 
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
+async function callTool(request: CallToolRequest, cwd: string) {
   try {
     if (!request.params.arguments) {
       throw new Error('No tool arguments provided.')
@@ -153,7 +175,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
     switch (request.params.name) {
       case 'get_project_registries': {
-        const config = await getMcpConfig(process.cwd())
+        const config = await getMcpConfig(cwd)
 
         if (!config?.registries) {
           return {
@@ -181,12 +203,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
                   .join('\n')}
 
                 You can view the items in a registry by running:
-                \`${await npxShadcnVue('view @name-of-registry')}\`
+                \`${await npxShadcnVue('view @name-of-registry', cwd)}\`
 
                 For example: \`${await npxShadcnVue(
                   'view @shadcn',
+                  cwd,
                 )}\` or \`${await npxShadcnVue(
                   'view @shadcn @acme',
+                  cwd,
                 )}\` to view multiple registries.
                 `,
             },
@@ -207,7 +231,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           query: args.query,
           limit: args.limit,
           offset: args.offset,
-          config: await getMcpConfig(process.cwd()),
+          config: await getMcpConfig(cwd),
           useCache: false,
         })
 
@@ -233,6 +257,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
               text: await formatSearchResultsWithPagination(results, {
                 query: args.query,
                 registries: args.registries,
+                cwd,
               }),
             },
           ],
@@ -244,14 +269,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           registries: z.array(z.string()),
           limit: z.number().optional(),
           offset: z.number().optional(),
-          cwd: z.string().optional(),
         })
 
         const args = inputSchema.parse(request.params.arguments)
         const results = await searchRegistries(args.registries, {
           limit: args.limit,
           offset: args.offset,
-          config: await getMcpConfig(process.cwd()),
+          config: await getMcpConfig(cwd),
           useCache: false,
         })
 
@@ -274,6 +298,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
               type: 'text',
               text: await formatSearchResultsWithPagination(results, {
                 registries: args.registries,
+                cwd,
               }),
             },
           ],
@@ -287,7 +312,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
         const args = inputSchema.parse(request.params.arguments)
         const registryItems = await getRegistryItems(args.items, {
-          config: await getMcpConfig(process.cwd()),
+          config: await getMcpConfig(cwd),
           useCache: false,
         })
 
@@ -325,7 +350,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         })
 
         const args = inputSchema.parse(request.params.arguments)
-        const config = await getMcpConfig()
+        const config = await getMcpConfig(cwd)
 
         const results = await searchRegistries(args.registries, {
           query: args.query,
@@ -380,7 +405,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: 'text',
-              text: await npxShadcnVue(`add ${args.items.join(' ')}`),
+              text: await npxShadcnVue(`add ${args.items.join(' ')}`, cwd),
             },
           ],
         }
@@ -461,4 +486,4 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       isError: true,
     }
   }
-})
+}
