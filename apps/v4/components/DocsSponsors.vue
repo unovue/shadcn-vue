@@ -19,15 +19,15 @@ const sponsorsImage = 'https://raw.githubusercontent.com/zernonia/sponsor/main/s
       :href="sponsor.href"
       target="_blank"
       rel="sponsored noopener"
-      class="flex items-center gap-3 rounded-md border bg-background p-2 transition-colors hover:border-foreground/30"
+      class="flex flex-col items-center gap-3 rounded-md border bg-background p-4 text-center transition-colors hover:border-foreground/30"
     >
       <img
         :src="sponsor.logo"
         :alt="sponsor.name"
-        width="40"
-        height="40"
+        width="80"
+        height="80"
         loading="lazy"
-        class="size-10 shrink-0 rounded-md"
+        class="size-20 shrink-0 rounded-lg"
       >
       <span class="text-xs leading-snug font-medium text-foreground">
         {{ sponsor.name }}
