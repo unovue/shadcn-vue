@@ -13,6 +13,14 @@ Visit http://shadcn-vue.com/docs to view the documentation.
 shadcn-vue is free and open source, made possible by our sponsors. If your company builds on shadcn-vue, please consider [sponsoring through Open Collective](https://opencollective.com/unovue) (invoices available) or [GitHub Sponsors](https://github.com/sponsors/zernonia).
 
 <p align="center">
+  <a href="https://www.nexconn.ai/free-chat-api?utm_source=github_shadcn_vue">
+    <img src="apps/v4/public/sponsors/nexconn.png" alt="Nexconn" width="96" height="96">
+    <br>
+    <b>Nexconn - Chat SDK (10k Free)</b>
+  </a>
+</p>
+
+<p align="center">
   <a href="https://opencollective.com/unovue">
     <img src="https://raw.githubusercontent.com/zernonia/sponsor/main/sponsorkit/sponsors.svg" alt="Sponsors">
   </a>
