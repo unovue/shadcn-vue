@@ -8,6 +8,7 @@ import path from 'pathe'
 import prompts from 'prompts'
 import z from 'zod'
 import { server } from '@/src/mcp'
+import { setMcpCwd } from '@/src/mcp/utils'
 import { loadEnvFiles } from '@/src/utils/env-loader'
 import { getConfig } from '@/src/utils/get-config'
 import { handleError } from '@/src/utils/handle-error'
@@ -101,6 +102,7 @@ export const mcp = new Command()
   .action(async (options) => {
     try {
       await loadEnvFiles(options.cwd)
+      setMcpCwd(options.cwd)
       const transport = new StdioServerTransport()
       await server.connect(transport)
     }
