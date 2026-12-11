@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { IconHeart } from '@tabler/icons-vue'
-import { siteConfig } from '@/lib/config'
+import { siteConfig, sponsors } from '@/lib/config'
 import { Button } from '@/registry/new-york-v4/ui/button'
 
 // Generated daily by sponsorkit in https://github.com/zernonia/sponsor
@@ -14,6 +14,28 @@ const sponsorsImage = 'https://raw.githubusercontent.com/zernonia/sponsor/main/s
     </p>
 
     <a
+      v-for="sponsor in sponsors"
+      :key="sponsor.name"
+      :href="sponsor.href"
+      target="_blank"
+      rel="sponsored noopener"
+      class="flex flex-col items-center gap-3 rounded-md border bg-background p-4 text-center transition-colors hover:border-foreground/30"
+    >
+      <img
+        :src="sponsor.logo"
+        :alt="sponsor.name"
+        width="80"
+        height="80"
+        loading="lazy"
+        class="size-20 shrink-0 rounded-lg"
+      >
+      <span class="text-xs leading-snug font-medium text-foreground">
+        {{ sponsor.name }}
+      </span>
+    </a>
+
+    <a
+      v-if="!sponsors.length"
       :href="siteConfig.links.sponsor"
       target="_blank"
       rel="noreferrer"
