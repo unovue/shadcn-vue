@@ -58,6 +58,7 @@ import { Label } from '@/registry/new-york-v4/ui/label'
         <Input
           id="email-create-account"
           type="email"
+          autocomplete="email"
           placeholder="m@example.com"
         />
       </div>
