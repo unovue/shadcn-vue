@@ -57,6 +57,7 @@ const pmToDlxCommand: Record<string, string> = {
   yarn: 'yarn dlx',
   pnpm: 'pnpm dlx',
   bun: 'bunx',
+  vlt: 'vlx',
 }
 
 const packageManager = config.config.value.packageManager || 'pnpm'

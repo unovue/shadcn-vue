@@ -12,19 +12,21 @@ const props = defineProps<{
 }>()
 
 const tabs = computed(() => {
-  const data = { pnpm: '', npm: '', yarn: '', bun: '' }
+  const data = { pnpm: '', npm: '', yarn: '', bun: '', vlt: '' }
 
   if (props.code.includes('npm install')) {
     data.npm = props.code
     data.yarn = props.code.replaceAll('npm install', 'yarn add')
     data.pnpm = props.code.replaceAll('npm install', 'pnpm add')
     data.bun = props.code.replaceAll('npm install', 'bun add')
+    data.vlt = props.code.replaceAll('npm install', 'vlt install')
   }
   else if (props.code.includes('npx create-')) {
     data.npm = props.code
     data.yarn = props.code.replaceAll('npx create-', 'yarn create ')
     data.pnpm = props.code.replaceAll('npx create-', 'pnpm create ')
     data.bun = props.code.replaceAll('npx', 'bunx --bun')
+    data.vlt = props.code.replaceAll('npx create-', 'vlt create ')
   }
   else if (props.code.includes('npm create')) {
     data.npm = props.code
@@ -33,18 +35,21 @@ const tabs = computed(() => {
     data.yarn = code.replaceAll('npm create', 'yarn create')
     data.pnpm = code.replaceAll('npm create', 'pnpm create')
     data.bun = code.replaceAll('npm create', 'bun create')
+    data.vlt = code.replaceAll('npm create', 'vlt create')
   }
   else if (props.code.includes('npx')) {
     data.npm = props.code
     data.yarn = props.code.replaceAll('npx', 'yarn dlx')
     data.pnpm = props.code.replaceAll('npx', 'pnpm dlx')
     data.bun = props.code.replaceAll('npx', 'bunx --bun')
+    data.vlt = props.code.replaceAll('npx', 'vlx')
   }
   else if (props.code.includes('npm run')) {
     data.npm = props.code
     data.yarn = props.code.replaceAll('npm run', 'yarn')
     data.pnpm = props.code.replaceAll('npm run', 'pnpm')
     data.bun = props.code.replaceAll('npm run', 'bun')
+    data.vlt = props.code.replaceAll('npm run', 'vlt run')
   }
 
   return data
