@@ -28,6 +28,7 @@ export const PACKAGE_MANAGERS = [
   { value: 'npm', label: 'npm', runCommand: 'npx' },
   { value: 'yarn', label: 'yarn', runCommand: 'yarn dlx' },
   { value: 'bun', label: 'bun', runCommand: 'bunx --bun' },
+  { value: 'vlt', label: 'vlt', runCommand: 'vlx' },
 ] as const
 
 export type PackageManager = (typeof PACKAGE_MANAGERS)[number]['value']

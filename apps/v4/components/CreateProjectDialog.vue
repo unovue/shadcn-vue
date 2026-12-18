@@ -45,6 +45,7 @@ const commands = computed(() => {
     npm: `npx shadcn-vue@latest init ${flags}`,
     yarn: `yarn dlx shadcn-vue@latest init ${flags}`,
     bun: `bunx --bun shadcn-vue@latest init ${flags}`,
+    vlt: `vlx shadcn-vue@latest init ${flags}`,
   }
 })
 

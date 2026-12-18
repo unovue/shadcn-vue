@@ -153,6 +153,7 @@ const commands = computed<Record<string, string> | null>(() => {
     npm: `npx shadcn-vue@latest add ${item}`,
     yarn: `yarn dlx shadcn-vue@latest add ${item}`,
     bun: `bunx --bun shadcn-vue@latest add ${item}`,
+    vlt: `vlx shadcn-vue@latest add ${item}`,
   }
 })
 </script>
