@@ -39,7 +39,7 @@
     },
     {
       "path": "styles/reka-maia/ui/drawer/DrawerOverlay.vue",
-      "content": "<script lang=\"ts\" setup>\nimport type { DrawerOverlayProps } from 'reka-ui'\nimport type { HTMLAttributes } from 'vue'\nimport { reactiveOmit } from '@vueuse/core'\nimport { cn } from 'cn'\nimport { DrawerOverlay } from 'reka-ui'\n\nconst props = defineProps<DrawerOverlayProps & { class?: HTMLAttributes['class'] }>()\n\nconst delegatedProps = reactiveOmit(props, 'class')\n</script>\n\n<template>\n  <DrawerOverlay\n    data-slot=\"drawer-overlay\"\n    v-bind=\"delegatedProps\"\n    :class=\"cn('data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 bg-black/80 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 z-50', props.class)\"\n  />\n</template>\n",
+      "content": "<script lang=\"ts\" setup>\nimport type { DrawerOverlayProps } from 'reka-ui'\nimport type { HTMLAttributes } from 'vue'\nimport { reactiveOmit } from '@vueuse/core'\nimport { cn } from 'cn'\nimport { DrawerOverlay } from 'reka-ui'\n\nconst props = defineProps<DrawerOverlayProps & { class?: HTMLAttributes['class'] }>()\n\nconst delegatedProps = reactiveOmit(props, 'class')\n</script>\n\n<template>\n  <DrawerOverlay\n    data-slot=\"drawer-overlay\"\n    v-bind=\"delegatedProps\"\n    :class=\"cn('data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 bg-black/80 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 z-50', props.class)\"\n  />\n</template>\n",
       "type": "registry:ui"
     },
     {
