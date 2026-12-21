@@ -97,4 +97,14 @@ export const registries: RegistryEntry[] = [
     logo: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path fill=\"none\" d=\"M12 3c7.2 0 9 1.8 9 9s-1.8 9-9 9s-9-1.8-9-9s1.8-9 9-9\"/><path fill=\"none\" d=\"M7 8.5h2.7L12 12.4l2.3-3.9H17l-5 8.4z\"/></svg>",
     tags: ["ui", "animations", "blocks"],
   },
+  {
+    name: "@fancy-ui",
+    title: "FancyUI",
+    description: "Open-source animated components for Vue 3: buttons, backgrounds, text effects, cards, navigation and AI chat UI, also available for Svelte and React.",
+    url: "https://fancy-ui.rama.app/r/vue/{name}.json",
+    homepage: "https://fancy-ui.rama.app",
+    author: "Rama Herbin",
+    logo: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><path fill=\"currentColor\" d=\"M16 3Q16.7 15.3 29 16Q16.7 16.7 16 29Q15.3 16.7 3 16Q15.3 15.3 16 3Z\"/></svg>",
+    tags: ["ui", "animations", "effects"],
+  },
 ]
