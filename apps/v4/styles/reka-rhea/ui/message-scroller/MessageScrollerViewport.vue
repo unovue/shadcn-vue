@@ -25,9 +25,37 @@ const viewportEl = useTemplateRef<HTMLElement>('viewport')
 
 watch(() => props.preserveScrollOnPrepend, setPreserveScrollOnPrepend, { immediate: true })
 
+const SCROLL_END_KEYS = new Set(['ArrowDown', 'End', 'PageDown'])
+
 function onKeyDown(event: KeyboardEvent) {
-  if (SCROLL_KEYS.has(event.key))
+  if (!SCROLL_KEYS.has(event.key))
+    return
+  const towardEnd = event.key === ' ' ? !event.shiftKey : SCROLL_END_KEYS.has(event.key)
+  userScrollIntent(towardEnd ? 'end' : 'start')
+}
+
+function onWheel(event: WheelEvent) {
+  if (event.deltaY === 0)
     userScrollIntent()
+  else
+    userScrollIntent(event.deltaY > 0 ? 'end' : 'start')
+}
+
+let lastTouchY: number | null = null
+
+// Also runs when a finger lifts: the next move may come from another finger,
+// which must not be compared with the position of the one that left.
+function trackTouch(event: TouchEvent) {
+  lastTouchY = event.touches[0]?.clientY ?? null
+}
+
+function onTouchMove(event: TouchEvent) {
+  const touchY = event.touches[0]?.clientY ?? null
+  if (touchY === null || lastTouchY === null || touchY === lastTouchY)
+    userScrollIntent()
+  else
+    userScrollIntent(touchY < lastTouchY ? 'end' : 'start')
+  lastTouchY = touchY
 }
 
 let resizeObserver: ResizeObserver | null = null
@@ -67,8 +95,11 @@ onBeforeUnmount(() => {
       props.class,
     )"
     @scroll="syncAfterScroll()"
-    @wheel="userScrollIntent()"
-    @touchmove="userScrollIntent()"
+    @wheel="onWheel"
+    @touchstart="trackTouch"
+    @touchmove="onTouchMove"
+    @touchend="trackTouch"
+    @touchcancel="trackTouch"
     @keydown="onKeyDown"
   >
     <slot />
