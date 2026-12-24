@@ -43,7 +43,9 @@ function onWheel(event: WheelEvent) {
 
 let lastTouchY: number | null = null
 
-function onTouchStart(event: TouchEvent) {
+// Also runs when a finger lifts: the next move may come from another finger,
+// which must not be compared with the position of the one that left.
+function trackTouch(event: TouchEvent) {
   lastTouchY = event.touches[0]?.clientY ?? null
 }
 
@@ -94,8 +96,10 @@ onBeforeUnmount(() => {
     )"
     @scroll="syncAfterScroll()"
     @wheel="onWheel"
-    @touchstart="onTouchStart"
+    @touchstart="trackTouch"
     @touchmove="onTouchMove"
+    @touchend="trackTouch"
+    @touchcancel="trackTouch"
     @keydown="onKeyDown"
   >
     <slot />
