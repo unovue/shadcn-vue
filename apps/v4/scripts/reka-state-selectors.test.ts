@@ -11,7 +11,7 @@ const sourceRoots = [
 ]
 const sourceExtensions = new Set(['.css', '.ts', '.vue'])
 const forbiddenStateVariant = /(?:^|[^\w-])(?:group-)?data-(?:open|closed)(?::|\/)/g
-const forbiddenAttributeSelector = /\[cmdk-[\w-]+\]|(?<![\w-])data-\[disabled=true\]|(?<=\.cn-navigation-menu-link\s*\{[^}]*)data-\[active=true\]/g
+const forbiddenAttributeSelector = /\[cmdk-[\w-]+\]|(?<![\w-])data-\[disabled=true\]|(?<=cn-navigation-menu-link(?:\s*\{[^}]*|[^{}<]*))data-\[active=true\]/g
 
 async function walkFiles(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true })
