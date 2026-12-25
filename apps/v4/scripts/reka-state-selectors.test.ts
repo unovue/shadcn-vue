@@ -11,6 +11,7 @@ const sourceRoots = [
 ]
 const sourceExtensions = new Set(['.css', '.ts', '.vue'])
 const forbiddenStateVariant = /(?:^|[^\w-])(?:group-)?data-(?:open|closed)(?::|\/)/g
+const forbiddenAttributeSelector = /\[cmdk-[\w-]+\]|(?<![\w-])data-\[disabled=true\]|(?<=cn-navigation-menu-link(?:\s*\{[^}]*|[^{}<]*))data-\[active=true\]/g
 
 async function walkFiles(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true })
@@ -30,6 +31,7 @@ async function walkFiles(directory: string): Promise<string[]> {
 }
 
 const offenders: string[] = []
+const attributeOffenders: string[] = []
 
 for (const sourceRoot of sourceRoots) {
   for (const file of await walkFiles(sourceRoot)) {
@@ -38,6 +40,10 @@ for (const sourceRoot of sourceRoots) {
       const line = source.slice(0, match.index).split('\n').length
       offenders.push(`${relative(appRoot, file)}:${line} ${match[0].trim()}`)
     }
+    for (const match of source.matchAll(forbiddenAttributeSelector)) {
+      const line = source.slice(0, match.index).split('\n').length
+      attributeOffenders.push(`${relative(appRoot, file)}:${line} ${match[0]}`)
+    }
   }
 }
 
@@ -45,6 +51,12 @@ assert.deepEqual(
   offenders,
   [],
   `Reka components must use data-[state=open] and data-[state=closed] selectors instead of bare data-open/data-closed variants:\n${offenders.join('\n')}`,
+)
+
+assert.deepEqual(
+  attributeOffenders,
+  [],
+  `Reka UI does not render these attributes, use data-[slot=command-group-heading], data-disabled and data-active instead:\n${attributeOffenders.join('\n')}`,
 )
 
 const compiler = await compile('@tailwind utilities;')
