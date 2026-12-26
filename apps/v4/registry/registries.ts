@@ -97,4 +97,14 @@ export const registries: RegistryEntry[] = [
     logo: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path fill=\"none\" d=\"M12 3c7.2 0 9 1.8 9 9s-1.8 9-9 9s-9-1.8-9-9s1.8-9 9-9\"/><path fill=\"none\" d=\"M7 8.5h2.7L12 12.4l2.3-3.9H17l-5 8.4z\"/></svg>",
     tags: ["ui", "animations", "blocks"],
   },
+  {
+    name: "@cult-ui-vue",
+    title: "Cult UI Vue",
+    description: "A Vue 3 port of Cult UI with AI blocks and Nuxt SSR.",
+    url: "https://hangmine.github.io/cult-ui-vue/r/{name}.json",
+    homepage: "https://hangmine.github.io/cult-ui-vue/",
+    author: "HangMine",
+    logo: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 40 32\" fill=\"currentColor\"><path opacity=\".55\" d=\"m26 10 9-6q3-1 4 9l-9-3z\"/><path opacity=\".75\" d=\"M1 15q0 4 4 6l8 7q1 2 7-1l12-15-14 7z\"/><path d=\"M1 15q4-7 8-3l7 7L29 4q2-3 7-1l2 4q-1-3-4 0L17 25q-2 2-4-1L8 18q-8 0-7-3\"/></svg>",
+    tags: ["ui", "animations", "blocks", "ai"],
+  },
 ]
