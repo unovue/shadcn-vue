@@ -49,20 +49,18 @@ const props = defineProps({
     </div>
     <div class="flex flex-col absolute w-4xl justify-center top-32 bottom-32 left-32 right-32">
       <div
-        class="tracking-tight grow flex flex-col justify-center leading-[1.1]"
+        class="tracking-tight font-semibold grow flex flex-col justify-center leading-[1.1]"
         :class="title && title.length > 20 ? 'text-[64px]' : 'text-[80px]'"
         :style="{
           textWrap: 'balance',
-          fontWeight: 600,
           letterSpacing: '-0.04em',
         }"
       >
         {{ title }}
       </div>
       <div
-        class="text-[40px] leading-normal grow text-stone-400"
+        class="text-[40px] font-normal leading-normal grow text-stone-400"
         :style="{
-          fontWeight: 400,
           textWrap: 'balance',
         }"
       >
