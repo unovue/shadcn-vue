@@ -1,7 +1,13 @@
 import type { Config } from '@/src/utils/get-config'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { transform as metaTransform } from 'vue-metamorph'
+import { transform } from '.'
 import { applyRtlMapping, transformRtl } from './transform-rtl'
+
+vi.mock('@/src/registry/api', async importOriginal => ({
+  ...await importOriginal<typeof import('@/src/registry/api')>(),
+  getRegistryIcons: async () => ({}),
+}))
 
 const baseConfig: Config = {
   style: 'new-york',
@@ -191,4 +197,15 @@ const x = 'ml-4'
     // title string literal is not inside a class attribute → untouched
     expect(result).toContain('\'ml-4 should not change\'')
   })
+})
+
+it('keeps & in the static classes of an added file', async () => {
+  const raw = `<template>
+  <div class="[&_svg]:size-4 [&>span]:hidden ml-2" />
+</template>
+`
+  // Without a project path, `transform` does not search the disk.
+  const config = { ...rtlConfig, resolvedPaths: undefined } as unknown as Config
+  const result = await transform({ filename: 'test.vue', raw, config })
+  expect(result).toContain('class="[&_svg]:size-4 [&>span]:hidden ms-2"')
 })

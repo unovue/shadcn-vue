@@ -3,10 +3,10 @@ import { promises as fs } from 'node:fs'
 import path from 'pathe'
 import prompts from 'prompts'
 import { glob } from 'tinyglobby'
-import { transform as metaTransform } from 'vue-metamorph'
 import { highlighter } from '@/src/utils/highlighter'
 import { logger } from '@/src/utils/logger'
 import { spinner } from '@/src/utils/spinner'
+import { runCodemods } from '@/src/utils/transformers/run-codemods'
 import { transformRtl } from '@/src/utils/transformers/transform-rtl'
 
 // Files that may need manual RTL adjustments.
@@ -26,13 +26,13 @@ export function migrateRtlFile(
   filename: string,
   config: Config,
 ): string {
-  return metaTransform(content, filename, [
+  return runCodemods(content, filename, [
     transformRtl({
       filename,
       raw: content,
       config: { ...config, rtl: true },
     }),
-  ]).code
+  ])
 }
 
 export async function migrateRtl(
