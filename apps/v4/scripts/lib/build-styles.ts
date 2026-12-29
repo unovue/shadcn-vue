@@ -117,7 +117,8 @@ export async function buildBaseStyles(base: RegistryBase, cwd = process.cwd()) {
           makeTransformIconsPlugin(),
         ]
         const result = transform(source, filename, plugins)
-        outContent = result.code
+        // Tailwind CSS finds class names in the source text and does not decode `&amp;`.
+        outContent = result.code.replace(/\sclass="[^"]*"/g, attribute => attribute.replaceAll('&amp;', '&'))
         const replacementCount = result.stats.reduce((acc, [, n]) => acc + n, 0)
         if (replacementCount > 0) {
           transformedFiles++

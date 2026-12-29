@@ -18,7 +18,7 @@ try {
   for (const style of STYLES) {
     await writeFile(
       path.join(root, `registry/styles/style-${style.name}.css`),
-      `.style-${style.name} {\n  .cn-button {\n    @apply ${style.name}-box;\n  }\n}\n`,
+      `.style-${style.name} {\n  .cn-button {\n    @apply ${style.name}-box [&>svg]:size-4;\n  }\n}\n`,
     )
   }
 
@@ -55,6 +55,7 @@ try {
       const output = await readFile(path.join(outDir, 'button/Button.vue'), 'utf8')
 
       assert.ok(output.includes(`${style.name}-box`), `${name}-${style.name} expands cn-button`)
+      assert.ok(output.includes('[&>svg]:size-4'), `${name}-${style.name} keeps & in a class`)
       assert.ok(!output.includes('cn-button'), `${name}-${style.name} drops the cn-button token`)
       assert.ok(output.includes(`@/styles/${name}-${style.name}/ui/spinner`), `${name}-${style.name} imports its own files`)
       assert.ok(!output.includes(`@/registry/bases/${name}/ui`), `${name}-${style.name} keeps no import of the shared ui`)
