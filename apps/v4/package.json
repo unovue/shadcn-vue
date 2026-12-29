@@ -79,7 +79,7 @@
     "rimraf": "^6.1.3",
     "shiki": "^4.8.2",
     "tsx": "catalog:",
-    "vue-metamorph": "3.3.4",
+    "vue-metamorph": "4.1.0",
     "vue-tsc": "catalog:",
     "wrangler": "^4.177.0"
   }
