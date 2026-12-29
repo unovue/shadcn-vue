@@ -73,6 +73,38 @@ describe('applyRtlMapping', () => {
     expect(applyRtlMapping('rounded-tl-md')).toBe('rounded-ss-md')
     expect(applyRtlMapping('rounded-br-lg')).toBe('rounded-ee-lg')
   })
+
+  it('maps rounded sides and corners without a value', () => {
+    expect(applyRtlMapping('rounded-l')).toBe('rounded-s')
+    expect(applyRtlMapping('rounded-r')).toBe('rounded-e')
+    expect(applyRtlMapping('rounded-tl')).toBe('rounded-ss')
+    expect(applyRtlMapping('rounded-tr')).toBe('rounded-se')
+    expect(applyRtlMapping('rounded-bl')).toBe('rounded-es')
+    expect(applyRtlMapping('rounded-br')).toBe('rounded-ee')
+    expect(applyRtlMapping('first:rounded-l last:rounded-r')).toBe(
+      'first:rounded-s last:rounded-e',
+    )
+  })
+
+  it('does not map rounded utilities that only start with rounded-l or rounded-r', () => {
+    expect(applyRtlMapping('rounded-lg')).toBe('rounded-lg')
+    expect(applyRtlMapping('rounded-r-lg')).toBe('rounded-e-lg')
+  })
+
+  it('is idempotent when run on its own output', () => {
+    const inputs = [
+      'space-x-4',
+      'divide-x',
+      'translate-x-2',
+      'hover:-translate-x-1/2',
+      'cursor-w-resize',
+      'ml-2 rounded-l space-x-2 -translate-x-full cn-rtl-flip',
+    ]
+    for (const input of inputs) {
+      const once = applyRtlMapping(input)
+      expect(applyRtlMapping(once)).toBe(once)
+    }
+  })
 })
 
 describe('transformRtl', () => {

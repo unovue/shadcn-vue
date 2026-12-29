@@ -44,7 +44,7 @@ const items = [
         :key="item.value"
         :value="item.value"
         :disabled="item.disabled"
-        class="data-open:bg-muted/50 p-1"
+        class="data-[state=open]:bg-muted/50 p-1"
       >
         <AccordionTrigger class="style-nova:px-2.5 style-lyra:px-2 style-vega:px-4">
           {{ item.trigger }}
