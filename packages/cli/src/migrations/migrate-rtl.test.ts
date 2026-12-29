@@ -149,4 +149,16 @@ import { foo } from './ml-4'
     expect(result).toContain('rtl:rotate-180')
     expect(result).not.toContain('cn-rtl-flip')
   })
+
+  it('leaves a file unchanged when migrated a second time', () => {
+    const input = `<template>
+  <div class="flex space-x-2 rounded-l -translate-x-1/2 cursor-w-resize" />
+</template>
+`
+    const once = migrateRtlFile(input, 'Component.vue', baseConfig)
+    const twice = migrateRtlFile(once, 'Component.vue', baseConfig)
+    expect(once).toContain('rtl:space-x-reverse')
+    expect(once).toContain('rounded-s')
+    expect(twice).toBe(once)
+  })
 })

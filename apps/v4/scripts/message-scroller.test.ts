@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, reactive } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { provideMessageScroller } from '../registry/bases/reka/ui/message-scroller/useMessageScroller'
+import { provideMessageScroller as provideReka } from '../registry/bases/reka/ui/message-scroller/useMessageScroller'
+import { provideMessageScroller as provideVase } from '../registry/bases/vase/ui/message-scroller/useMessageScroller'
 
 const VIEWPORT_HEIGHT = 200
 const MESSAGE_HEIGHT = 80
@@ -65,7 +66,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-async function setup() {
+async function setup(provideMessageScroller: typeof provideReka) {
   const props = reactive({ autoScroll: true })
   let engine!: ReturnType<typeof provideMessageScroller>
   await renderToString(createSSRApp({
@@ -119,59 +120,64 @@ async function setup() {
   return { append, context, scrollBy, viewport }
 }
 
-it('follows the live edge as messages are appended', async () => {
-  const { append, context, viewport } = await setup()
-  expect(viewport.scrollTop).toBe(40)
+describe.each([
+  ['reka', provideReka],
+  ['vase', provideVase],
+])('%s message scroller', (_, provideMessageScroller) => {
+  it('follows the live edge as messages are appended', async () => {
+    const { append, context, viewport } = await setup(provideMessageScroller)
+    expect(viewport.scrollTop).toBe(40)
 
-  append()
+    append()
 
-  expect(viewport.scrollTop).toBe(120)
-  expect(context.scrollable.value.end).toBe(false)
-})
+    expect(viewport.scrollTop).toBe(120)
+    expect(context.scrollable.value.end).toBe(false)
+  })
 
-it('keeps following after a gesture toward the end at the live edge', async () => {
-  const { append, context, viewport } = await setup()
-  expect(viewport.scrollTop).toBe(40)
+  it('keeps following after a gesture toward the end at the live edge', async () => {
+    const { append, context, viewport } = await setup(provideMessageScroller)
+    expect(viewport.scrollTop).toBe(40)
 
-  // A downward wheel tick at the bottom moves nothing, so no scroll event
-  // follows it.
-  context.userScrollIntent('end')
-  append()
+    // A downward wheel tick at the bottom moves nothing, so no scroll event
+    // follows it.
+    context.userScrollIntent('end')
+    append()
 
-  expect(viewport.scrollTop).toBe(120)
-  expect(context.scrollable.value.end).toBe(false)
-})
+    expect(viewport.scrollTop).toBe(120)
+    expect(context.scrollable.value.end).toBe(false)
+  })
 
-it('releases the view after a gesture toward the start', async () => {
-  const { append, context, scrollBy, viewport } = await setup()
+  it('releases the view after a gesture toward the start', async () => {
+    const { append, context, scrollBy, viewport } = await setup(provideMessageScroller)
 
-  context.userScrollIntent('start')
-  scrollBy(-30)
-  append()
+    context.userScrollIntent('start')
+    scrollBy(-30)
+    append()
 
-  expect(viewport.scrollTop).toBe(10)
-  expect(context.scrollable.value.end).toBe(true)
-})
+    expect(viewport.scrollTop).toBe(10)
+    expect(context.scrollable.value.end).toBe(true)
+  })
 
-it('releases the view after a gesture with no direction', async () => {
-  const { append, context, viewport } = await setup()
+  it('releases the view after a gesture with no direction', async () => {
+    const { append, context, viewport } = await setup(provideMessageScroller)
 
-  context.userScrollIntent()
-  append()
+    context.userScrollIntent()
+    append()
 
-  expect(viewport.scrollTop).toBe(40)
-  expect(context.scrollable.value.end).toBe(true)
-})
+    expect(viewport.scrollTop).toBe(40)
+    expect(context.scrollable.value.end).toBe(true)
+  })
 
-it('resumes following once the reader returns to the live edge', async () => {
-  const { append, context, scrollBy, viewport } = await setup()
+  it('resumes following once the reader returns to the live edge', async () => {
+    const { append, context, scrollBy, viewport } = await setup(provideMessageScroller)
 
-  context.userScrollIntent('start')
-  scrollBy(-30)
-  context.userScrollIntent('end')
-  scrollBy(30)
-  append()
+    context.userScrollIntent('start')
+    scrollBy(-30)
+    context.userScrollIntent('end')
+    scrollBy(30)
+    append()
 
-  expect(viewport.scrollTop).toBe(120)
-  expect(context.scrollable.value.end).toBe(false)
+    expect(viewport.scrollTop).toBe(120)
+    expect(context.scrollable.value.end).toBe(false)
+  })
 })
