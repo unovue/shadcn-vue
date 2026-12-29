@@ -46,7 +46,6 @@ const open = ref(false)
         @update:model-value="(value) => {
           if (value) {
             inputValue = value.toString()
-            nativeDate = parseDate(value.toString())
           }
         }"
       />
@@ -66,7 +65,6 @@ const open = ref(false)
             :model-value="fromDate(nativeDate!, getLocalTimeZone())"
             @update:model-value="(value) => {
               if (value) {
-                nativeDate = value.toDate(getLocalTimeZone())
                 inputValue = formatDate(value.toDate(getLocalTimeZone()))
                 open = false
               }

@@ -3,11 +3,11 @@ packages:
   - packages/*
 
 catalog:
-  '@comark/vue': ^0.7.0
+  '@comark/vue': ^0.11.0
   '@internationalized/date': ^3.12.2
   '@lucide/vue': ^1.28.0
   '@nuxt/fonts': 1.2.2
-  '@tailwindcss/vite': ^4.3.3
+  '@tailwindcss/vite': ^4.3.5
   '@takumi-rs/core': ^2.24.2
   '@takumi-rs/wasm': ^2.24.2
   '@types/node': ^24
@@ -29,7 +29,7 @@ catalog:
   pathe: ^2.0.3
   qrcode: ^1.5.4
   reka-ui: ^2.13.1
-  tailwindcss: ^4.3.3
+  tailwindcss: ^4.3.5
   temporal-polyfill: ^1.0.8
   tinyglobby: ^0.2.17
   tsx: ^4.23.1
@@ -41,7 +41,7 @@ catalog:
   vee-validate: ^4.15.1
   vue: ^3.5.46
   vue-sonner: ^2.0.9
-  vue-tsc: ^3.3.9
+  vue-tsc: ^3.4.5
   zod: ^3.25.76
 
 catalogMode: prefer
