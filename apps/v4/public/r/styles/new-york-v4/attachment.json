@@ -13,7 +13,7 @@
     },
     {
       "path": "registry/new-york-v4/ui/attachment/AttachmentAction.vue",
-      "content": "<script setup lang=\"ts\">\nimport type { PrimitiveProps } from \"reka-ui\"\nimport type { HTMLAttributes } from \"vue\"\nimport type { ButtonVariants } from \"../button\"\nimport Button from \"../button/Button.vue\"\n\ninterface Props extends PrimitiveProps {\n  class?: HTMLAttributes[\"class\"]\n  variant?: ButtonVariants[\"variant\"]\n  size?: ButtonVariants[\"size\"]\n}\n\nconst props = withDefaults(defineProps<Props>(), {\n  variant: \"ghost\",\n  size: \"icon-xs\",\n})\n</script>\n\n<template>\n  <Button\n    data-slot=\"attachment-action\"\n    :variant=\"variant\"\n    :size=\"size\"\n  >\n    <slot />\n  </Button>\n</template>\n",
+      "content": "<script setup lang=\"ts\">\nimport type { PrimitiveProps } from \"reka-ui\"\nimport type { HTMLAttributes } from \"vue\"\nimport type { ButtonVariants } from \"../button\"\nimport Button from \"../button/Button.vue\"\n\ninterface Props extends PrimitiveProps {\n  class?: HTMLAttributes[\"class\"]\n  variant?: ButtonVariants[\"variant\"]\n  size?: ButtonVariants[\"size\"]\n}\n\nconst props = withDefaults(defineProps<Props>(), {\n  variant: \"ghost\",\n  size: \"icon-xs\",\n})\n</script>\n\n<template>\n  <Button\n    data-slot=\"attachment-action\"\n    :variant=\"variant\"\n    :size=\"size\"\n    :class=\"props.class\"\n  >\n    <slot />\n  </Button>\n</template>\n",
       "type": "registry:ui"
     },
     {

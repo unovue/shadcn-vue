@@ -6,7 +6,8 @@ import { splitClassName } from './transform-css-vars'
 // Order matters to avoid partial matches:
 // - Negative prefixes before positive (e.g., -ml- before ml-).
 // - Specific corners before general ones e.g. rounded-tl- before rounded-l-.
-// - With-value variants before without-value (e.g., border-l- before border-l).
+// - With-value variants before without-value (e.g., border-l- before border-l,
+//   rounded-l- before rounded-l).
 const RTL_MAPPINGS: [string, string][] = [
   ['-ml-', '-ms-'],
   ['-mr-', '-me-'],
@@ -26,6 +27,12 @@ const RTL_MAPPINGS: [string, string][] = [
   ['rounded-br-', 'rounded-ee-'],
   ['rounded-l-', 'rounded-s-'],
   ['rounded-r-', 'rounded-e-'],
+  ['rounded-tl', 'rounded-ss'],
+  ['rounded-tr', 'rounded-se'],
+  ['rounded-bl', 'rounded-es'],
+  ['rounded-br', 'rounded-ee'],
+  ['rounded-l', 'rounded-s'],
+  ['rounded-r', 'rounded-e'],
   ['border-l-', 'border-s-'],
   ['border-r-', 'border-e-'],
   ['border-l', 'border-s'],
@@ -81,8 +88,14 @@ const RTL_FLIP_MARKER = 'cn-rtl-flip'
 const POSITIONING_PREFIXES = ['-left-', '-right-', 'left-', 'right-']
 
 export function applyRtlMapping(input: string) {
-  return input
-    .split(' ')
+  const classNames = input.split(' ')
+  // Classes already in the input. Used to keep the mapping idempotent: an
+  // rtl: class added on an earlier run is not added a second time.
+  const existing = new Set(classNames)
+  const withRtl = (className: string, rtlClass: string) =>
+    existing.has(rtlClass) ? [className] : [className, rtlClass]
+
+  return classNames
     .flatMap((className) => {
       // Skip classes that already have rtl: or ltr: prefix.
       if (className.startsWith('rtl:') || className.startsWith('ltr:')) {
@@ -106,7 +119,7 @@ export function applyRtlMapping(input: string) {
           const rtlClass = variant
             ? `rtl:${variant}:${rtlValue}${modifier ? `/${modifier}` : ''}`
             : `rtl:${rtlValue}${modifier ? `/${modifier}` : ''}`
-          return [className, rtlClass]
+          return withRtl(className, rtlClass)
         }
       }
 
@@ -116,7 +129,7 @@ export function applyRtlMapping(input: string) {
           const rtlClass = variant
             ? `rtl:${variant}:${reverseClass}`
             : `rtl:${reverseClass}`
-          return [className, rtlClass]
+          return withRtl(className, rtlClass)
         }
       }
 
@@ -126,7 +139,7 @@ export function applyRtlMapping(input: string) {
           const rtlClass = variant
             ? `rtl:${variant}:${swapped}`
             : `rtl:${swapped}`
-          return [className, rtlClass]
+          return withRtl(className, rtlClass)
         }
       }
 
