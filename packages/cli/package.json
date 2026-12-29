@@ -103,7 +103,7 @@
     "ora": "^9.4.1",
     "pathe": "catalog:",
     "postcss": "^8.5.28",
-    "postcss-selector-parser": "^7.1.6",
+    "postcss-selector-parser": "^7.1.8",
     "prettier": "^3.9.8",
     "prompts": "^2.4.2",
     "reka-ui": "catalog:",
