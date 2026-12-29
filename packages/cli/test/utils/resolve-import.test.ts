@@ -1,5 +1,6 @@
-import path from 'node:path'
+import nodePath from 'node:path'
 import { getTsconfig } from 'get-tsconfig'
+import path from 'pathe'
 import { expect, it } from 'vitest'
 import { resolveImport } from '../../src/utils/resolve-import'
 
@@ -18,7 +19,7 @@ it('resolve import', async () => {
       },
       path: '',
     }),
-  ).toEqual('/Users/shadcn/Projects/foobar/src/foo/bar')
+  ).toEqual(path.normalize(nodePath.resolve('/Users/shadcn/Projects/foobar/src/foo/bar')))
 
   expect(
     resolveImport('~/components/foo/bar/baz', {
@@ -34,7 +35,7 @@ it('resolve import', async () => {
       },
       path: '',
     }),
-  ).toEqual('/Users/shadcn/Projects/foobar/src/components/foo/bar/baz')
+  ).toEqual(path.normalize(nodePath.resolve('/Users/shadcn/Projects/foobar/src/components/foo/bar/baz')))
 
   expect(
     resolveImport('components/foo/bar', {
@@ -50,7 +51,7 @@ it('resolve import', async () => {
       },
       path: '',
     }),
-  ).toEqual('/Users/shadcn/Projects/foobar/src/app/components/foo/bar')
+  ).toEqual(path.normalize(nodePath.resolve('/Users/shadcn/Projects/foobar/src/app/components/foo/bar')))
 
   expect(
     resolveImport('lib/utils', {
@@ -66,7 +67,7 @@ it('resolve import', async () => {
       },
       path: '',
     }),
-  ).toEqual('/Users/shadcn/Projects/foobar/lib/utils')
+  ).toEqual(path.normalize(nodePath.resolve('/Users/shadcn/Projects/foobar/lib/utils')))
 })
 
 it('resolve import with base url', async () => {

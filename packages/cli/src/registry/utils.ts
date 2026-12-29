@@ -260,11 +260,10 @@ function determineFileType(
 // Additional utility functions for local file support
 export function isUrl(path: string) {
   try {
-    // eslint-disable-next-line no-new
-    new URL(path)
-    return true
+    const url = new URL(path)
+    return url.protocol === "http:" || url.protocol === "https:"
   }
-  catch (error) {
+  catch {
     return false
   }
 }
