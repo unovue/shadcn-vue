@@ -197,5 +197,7 @@ export default defineNuxtConfig({
   ogImage: {
     // Each page that has an OG image is prerendered. The worker then needs no renderer and no secret for signed image URLs.
     zeroRuntime: true,
+    // The build renders the pages and the images in one thread, so an image can wait longer than the default of 15 s.
+    security: { renderTimeout: 60_000 },
   },
 })
