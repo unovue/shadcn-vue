@@ -17,7 +17,7 @@ catalog:
   '@unovis/vue': ^1.6.7
   '@vase-ui/vue': ^2026.12.11
   '@vee-validate/zod': ^4.15.1
-  '@vitejs/plugin-vue': ^6.0.8
+  '@vitejs/plugin-vue': ^6.1.2
   '@vueuse/core': ^14.4.0
   class-variance-authority: ^0.7.1
   cn: ^0.4.0
