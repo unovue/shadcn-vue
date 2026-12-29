@@ -15,7 +15,7 @@ catalog:
   '@types/validate-npm-package-name': ^4.0.2
   '@unovis/ts': ^1.6.7
   '@unovis/vue': ^1.6.7
-  '@vase-ui/vue': ^2026.11.14
+  '@vase-ui/vue': ^2026.12.11
   '@vee-validate/zod': ^4.15.1
   '@vitejs/plugin-vue': ^6.0.8
   '@vueuse/core': ^14.4.0
@@ -28,7 +28,7 @@ catalog:
   oxc-parser: ^0.102.0
   pathe: ^2.0.3
   qrcode: ^1.5.4
-  reka-ui: ^2.10.5
+  reka-ui: ^2.13.1
   tailwindcss: ^4.3.3
   temporal-polyfill: ^1.0.8
   tinyglobby: ^0.2.17
