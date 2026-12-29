@@ -41,21 +41,24 @@ function onWheel(event: WheelEvent) {
     userScrollIntent(event.deltaY > 0 ? 'end' : 'start')
 }
 
-let lastTouchY: number | null = null
+let lastTouch: { id: number, y: number } | null = null
 
-// Also runs when a finger lifts: the next move may come from another finger,
-// which must not be compared with the position of the one that left.
-function trackTouch(event: TouchEvent) {
-  lastTouchY = event.touches[0]?.clientY ?? null
+function onTouchStart(event: TouchEvent) {
+  const touch = event.targetTouches[0]
+  lastTouch = touch ? { id: touch.identifier, y: touch.clientY } : null
 }
 
+// Only positions of the same finger are compared; when another finger takes
+// over, the first move has no direction.
 function onTouchMove(event: TouchEvent) {
-  const touchY = event.touches[0]?.clientY ?? null
-  if (touchY === null || lastTouchY === null || touchY === lastTouchY)
+  const touch = event.targetTouches[0]
+  if (!touch)
+    return
+  if (lastTouch?.id !== touch.identifier || touch.clientY === lastTouch.y)
     userScrollIntent()
   else
-    userScrollIntent(touchY < lastTouchY ? 'end' : 'start')
-  lastTouchY = touchY
+    userScrollIntent(touch.clientY < lastTouch.y ? 'end' : 'start')
+  lastTouch = { id: touch.identifier, y: touch.clientY }
 }
 
 let resizeObserver: ResizeObserver | null = null
@@ -96,10 +99,8 @@ onBeforeUnmount(() => {
     )"
     @scroll="syncAfterScroll()"
     @wheel="onWheel"
-    @touchstart="trackTouch"
+    @touchstart="onTouchStart"
     @touchmove="onTouchMove"
-    @touchend="trackTouch"
-    @touchcancel="trackTouch"
     @keydown="onKeyDown"
   >
     <slot />
