@@ -108,19 +108,6 @@ export default defineNuxtConfig({
       ],
     },
     plugins: [tailwindcss() as any],
-    ssr: {
-      noExternal: [
-        '@tabler/icons-vue',
-        '@lucide/vue',
-        '@hugeicons/vue',
-        '@hugeicons/core-free-icons',
-        '@phosphor-icons/vue',
-        '@remixicon/vue',
-      ],
-    },
-  },
-  build: {
-    transpile: ['vee-validate', 'vue-sonner'],
   },
   routeRules: {
     // Static assets - immutable, long cache
