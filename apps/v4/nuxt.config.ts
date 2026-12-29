@@ -54,6 +54,7 @@ export default defineNuxtConfig({
   vite: {
     optimizeDeps: {
       include: [
+        '@dnd-kit/abstract/modifiers',
         '@lucide/vue',
         '@vase-ui/vue/accordion',
         '@vase-ui/vue/alert-dialog',
@@ -91,7 +92,17 @@ export default defineNuxtConfig({
         '@vueuse/core',
         'class-variance-authority',
         'cn',
+        'dnd-kit-vue',
+        'qrcode',
         'reka-ui',
+        'shiki/langs/astro.mjs',
+        'shiki/langs/bash.mjs',
+        'shiki/langs/js.mjs',
+        'shiki/langs/toml.mjs',
+        'shiki/langs/ts.mjs',
+        'shiki/themes/github-light-default.mjs',
+        'shiki/themes/min-dark.mjs',
+        'shiki/themes/min-light.mjs',
         'temporal-polyfill/full/global',
         'temporal-polyfill/shim',
       ],
