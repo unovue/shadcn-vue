@@ -50,10 +50,10 @@ const props = defineProps({
     <div class="flex flex-col absolute w-4xl justify-center top-32 bottom-32 left-32 right-32">
       <div
         class="tracking-tight grow flex flex-col justify-center leading-[1.1]"
+        :class="title && title.length > 20 ? 'text-[64px]' : 'text-[80px]'"
         :style="{
           textWrap: 'balance',
           fontWeight: 600,
-          fontSize: title && title.length > 20 ? 64 : 80,
           letterSpacing: '-0.04em',
         }"
       >

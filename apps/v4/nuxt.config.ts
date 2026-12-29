@@ -194,4 +194,8 @@ export default defineNuxtConfig({
       { name: 'Geist Mono', weights: [400, 500], global: true },
     ],
   },
+  ogImage: {
+    // Each page that has an OG image is prerendered. The worker then needs no renderer and no secret for signed image URLs.
+    zeroRuntime: true,
+  },
 })
