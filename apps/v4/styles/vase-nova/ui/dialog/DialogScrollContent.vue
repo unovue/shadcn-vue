@@ -18,13 +18,11 @@ defineOptions({
 const props = defineProps<Props>()
 
 function onBeforeEnter(el: Element) {
-  el.removeAttribute('data-closed')
-  el.setAttribute('data-open', '')
+  el.setAttribute('data-state', 'open')
 }
 
 function onBeforeLeave(el: Element) {
-  el.removeAttribute('data-open')
-  el.setAttribute('data-closed', '')
+  el.setAttribute('data-state', 'closed')
 }
 </script>
 
@@ -37,7 +35,7 @@ function onBeforeLeave(el: Element) {
           v-bind="$attrs"
           :class="
             cn(
-              'relative z-50 grid w-full max-w-lg my-8 gap-4 border border-border bg-background p-6 shadow-lg duration-200 data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 sm:rounded-lg md:w-full',
+              'relative z-50 grid w-full max-w-lg my-8 gap-4 border border-border bg-background p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 sm:rounded-lg md:w-full',
               props.class,
             )
           "

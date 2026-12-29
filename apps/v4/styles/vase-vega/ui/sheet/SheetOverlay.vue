@@ -15,13 +15,11 @@ defineOptions({
 const props = defineProps<Props>()
 
 function onBeforeEnter(el: Element) {
-  el.removeAttribute('data-closed')
-  el.setAttribute('data-open', '')
+  el.setAttribute('data-state', 'open')
 }
 
 function onBeforeLeave(el: Element) {
-  el.removeAttribute('data-open')
-  el.setAttribute('data-closed', '')
+  el.setAttribute('data-state', 'closed')
 }
 </script>
 
@@ -30,7 +28,7 @@ function onBeforeLeave(el: Element) {
     <Dialog.Backdrop
       data-slot="sheet-overlay"
       v-bind="$attrs"
-      :class="cn('bg-black/10 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 z-50 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0', props.class)"
+      :class="cn('bg-black/10 supports-backdrop-filter:backdrop-blur-xs fixed inset-0 z-50 duration-100 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0', props.class)"
     >
       <slot />
     </Dialog.Backdrop>

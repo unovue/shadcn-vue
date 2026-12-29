@@ -2334,6 +2334,7 @@
       "name": "sonner",
       "dependencies": [
         "vue-sonner",
+        "@vueuse/core",
         "cn"
       ],
       "files": [
