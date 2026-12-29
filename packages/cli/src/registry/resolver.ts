@@ -403,7 +403,7 @@ async function resolveDependenciesRecursively(
   options: { useCache?: boolean } = {},
   visited: Set<string> = new Set(),
 ) {
-  const items: z.infer<typeof registryItemSchema>[] = []
+  const items: z.infer<typeof registryItemWithSourceSchema>[] = []
   const registryNames: string[] = []
 
   for (const dep of dependencies) {
@@ -420,7 +420,7 @@ async function resolveDependenciesRecursively(
     ) {
       const [item] = await fetchRegistryItems([dep], config, options)
       if (item) {
-        items.push(item)
+        items.push({ ...item, _source: dep })
         if (item.registryDependencies) {
           // Resolve namespaced dependencies to set proper headers.
           const resolvedDeps = config?.registries
@@ -453,7 +453,7 @@ async function resolveDependenciesRecursively(
       // This ensures proper authentication headers are used
       const [item] = await fetchRegistryItems([dep], config, options)
       if (item) {
-        items.push(item)
+        items.push({ ...item, _source: dep })
         if (item.registryDependencies) {
           // Resolve namespaced dependencies to set proper headers.
           const resolvedDeps = config?.registries
