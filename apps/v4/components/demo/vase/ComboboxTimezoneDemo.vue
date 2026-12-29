@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CheckIcon, ChevronDownIcon, PlusCircleIcon } from '@lucide/vue'
-import { computed, ref } from 'vue'
+import { computed, shallowRef } from 'vue'
 import { Button } from '@/styles/vase-vega/ui/button'
 import {
   Combobox,
@@ -54,7 +54,7 @@ const timezones = [
 const createTimezone = { value: 'create', label: 'Create timezone' }
 const groups = [...timezones, { items: [createTimezone] }]
 
-const selectedTimezone = ref<(typeof timezones)[number]['items'][number] | undefined>(
+const selectedTimezone = shallowRef<(typeof timezones)[number]['items'][number] | undefined>(
   timezones[0]!.items[0],
 )
 

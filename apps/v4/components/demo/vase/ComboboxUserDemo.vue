@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CheckIcon, ChevronsUpDownIcon, PlusCircleIcon } from '@lucide/vue'
-import { ref } from 'vue'
+import { shallowRef } from 'vue'
 import { Avatar, AvatarFallback, AvatarImage } from '@/styles/vase-vega/ui/avatar'
 import { Button } from '@/styles/vase-vega/ui/button'
 import {
@@ -37,7 +37,7 @@ const groups = [
   { items: [createUser] },
 ]
 
-const selectedUser = ref<(typeof users)[number]>()
+const selectedUser = shallowRef<(typeof users)[number]>()
 </script>
 
 <template>

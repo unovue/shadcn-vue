@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CheckIcon, ChevronsUpDownIcon } from '@lucide/vue'
-import { ref } from 'vue'
+import { shallowRef } from 'vue'
 import { Button } from '@/styles/vase-vega/ui/button'
 import {
   Combobox,
@@ -36,7 +36,7 @@ const frameworks = [
   },
 ]
 
-const selectedFramework = ref<(typeof frameworks)[number]>()
+const selectedFramework = shallowRef<(typeof frameworks)[number]>()
 </script>
 
 <template>

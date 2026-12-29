@@ -81,7 +81,7 @@ See installation instructions for the [Popover](/docs/components/vase/popover#in
 ```vue showLineNumbers
 <script setup lang="ts">
 import { CheckIcon, ChevronsUpDownIcon } from '@lucide/vue'
-import { ref } from 'vue'
+import { shallowRef } from 'vue'
 import { Button } from '@/components/ui/button'
 import {
   Combobox,
@@ -102,7 +102,7 @@ const frameworks = [
   { value: 'astro', label: 'Astro' },
 ]
 
-const selectedFramework = ref<(typeof frameworks)[number]>()
+const selectedFramework = shallowRef<(typeof frameworks)[number]>()
 </script>
 
 <template>
