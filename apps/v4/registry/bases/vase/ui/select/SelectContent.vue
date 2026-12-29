@@ -27,13 +27,11 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 function onBeforeEnter(el: Element) {
-  el.removeAttribute("data-closed")
-  el.setAttribute("data-open", "")
+  el.setAttribute("data-state", "open")
 }
 
 function onBeforeLeave(el: Element) {
-  el.removeAttribute("data-open")
-  el.setAttribute("data-closed", "")
+  el.setAttribute("data-state", "closed")
 }
 </script>
 
@@ -53,7 +51,7 @@ function onBeforeLeave(el: Element) {
           :data-align-trigger="position === 'item-aligned'"
           v-bind="$attrs"
           :class="cn(
-            'cn-select-content cn-select-content-logical cn-menu-target cn-menu-translucent relative z-50 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto data-[align-trigger=true]:animate-none',
+            'cn-select-content cn-select-content-logical cn-menu-target cn-menu-translucent relative z-50 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto data-[align-trigger=true]:animate-none!',
             props.class,
           )"
         >

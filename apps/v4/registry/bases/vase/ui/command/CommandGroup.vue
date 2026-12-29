@@ -31,7 +31,6 @@ provideCommandGroupContext({ id })
       v-if="heading"
       :id="headingId"
       data-slot="command-group-heading"
-      cmdk-group-heading=""
       class="cn-command-group-heading"
       aria-hidden="true"
     >

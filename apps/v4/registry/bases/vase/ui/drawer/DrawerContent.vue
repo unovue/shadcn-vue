@@ -16,13 +16,11 @@ defineOptions({
 const props = defineProps<Props>()
 
 function onBeforeEnter(el: Element) {
-  el.removeAttribute("data-closed")
-  el.setAttribute("data-open", "")
+  el.setAttribute("data-state", "open")
 }
 
 function onBeforeLeave(el: Element) {
-  el.removeAttribute("data-open")
-  el.setAttribute("data-closed", "")
+  el.setAttribute("data-state", "closed")
 }
 </script>
 
@@ -38,11 +36,11 @@ function onBeforeLeave(el: Element) {
             'cn-drawer-content group/drawer-content fixed z-50',
             'will-change-transform transform-[translate3d(var(--drawer-swipe-movement-x,0px),var(--drawer-swipe-movement-y,0px),0)]',
             'transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] data-swiping:duration-0 data-swiping:select-none',
-            'data-open:animate-in data-closed:animate-out',
-            'data-[swipe-direction=down]:data-open:slide-in-from-bottom data-[swipe-direction=down]:data-closed:slide-out-to-bottom',
-            'data-[swipe-direction=up]:data-open:slide-in-from-top data-[swipe-direction=up]:data-closed:slide-out-to-top',
-            'data-[swipe-direction=left]:data-open:slide-in-from-left data-[swipe-direction=left]:data-closed:slide-out-to-left',
-            'data-[swipe-direction=right]:data-open:slide-in-from-right data-[swipe-direction=right]:data-closed:slide-out-to-right',
+            'data-[state=open]:animate-in data-[state=closed]:animate-out',
+            'data-[swipe-direction=down]:data-[state=open]:slide-in-from-bottom data-[swipe-direction=down]:data-[state=closed]:slide-out-to-bottom',
+            'data-[swipe-direction=up]:data-[state=open]:slide-in-from-top data-[swipe-direction=up]:data-[state=closed]:slide-out-to-top',
+            'data-[swipe-direction=left]:data-[state=open]:slide-in-from-left data-[swipe-direction=left]:data-[state=closed]:slide-out-to-left',
+            'data-[swipe-direction=right]:data-[state=open]:slide-in-from-right data-[swipe-direction=right]:data-[state=closed]:slide-out-to-right',
             props.class,
           )"
         >
