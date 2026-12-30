@@ -41,6 +41,16 @@ export async function transformTwPrefix(opts: TransformOpts): Promise<CodemodPlu
         return false
       }
 
+      function findComparedLiterals(node: any): Set<any> {
+        const literals = new Set<any>()
+        astHelpers.findAll(node, { type: 'BinaryExpression' }).forEach((binary: any) => {
+          if (['===', '!==', '==', '!='].includes(binary.operator)) {
+            astHelpers.findAll(binary, { type: 'Literal' }).forEach((literal: any) => literals.add(literal))
+          }
+        })
+        return literals
+      }
+
       function traverseExpression(expression: any): void {
         // Handle cn() function calls
         if (expression.type === 'CallExpression'
@@ -79,10 +89,11 @@ export async function transformTwPrefix(opts: TransformOpts): Promise<CodemodPlu
             else {
               // For other expression types, use astHelpers to find all literals
               const literals = astHelpers.findAll(arg, { type: 'Literal' })
+              const comparedLiterals = findComparedLiterals(arg)
               literals.forEach((literal: any) => {
                 if (typeof literal.value === 'string') {
                   // Check if this literal is part of a variant property
-                  let shouldTransform = true
+                  let shouldTransform = !comparedLiterals.has(literal)
                   let parent = literal.parent
                   while (parent) {
                     if (isVariantProperty(parent)) {
@@ -191,10 +202,11 @@ export async function transformTwPrefix(opts: TransformOpts): Promise<CodemodPlu
                 else {
                   // For other complex expressions, find all string literals but exclude variant properties
                   const literals = astHelpers.findAll(arg, { type: 'Literal' })
+                  const comparedLiterals = findComparedLiterals(arg)
                   literals.forEach((literal) => {
                     if (typeof literal.value === 'string') {
                       // Check if this literal is part of a variant property
-                      let shouldTransform = true
+                      let shouldTransform = !comparedLiterals.has(literal)
                       let parent = literal.parent
                       while (parent) {
                         if (isVariantProperty(parent)) {
