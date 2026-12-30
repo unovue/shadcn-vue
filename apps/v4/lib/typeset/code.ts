@@ -54,7 +54,7 @@ export function getFontVariablesCss(fonts: TypesetFont[]) {
 }
 
 export function getCommandForPackageManager(
-  packageManager: 'pnpm' | 'npm' | 'yarn' | 'bun',
+  packageManager: 'pnpm' | 'npm' | 'yarn' | 'bun' | 'vlt',
   command: string,
 ) {
   if (packageManager === 'pnpm') {
@@ -65,6 +65,9 @@ export function getCommandForPackageManager(
   }
   if (packageManager === 'bun') {
     return command.replace('npm install', 'bun add').replace('npx', 'bunx --bun')
+  }
+  if (packageManager === 'vlt') {
+    return command.replace('npm install', 'vlt install').replace('npx', 'vlx')
   }
   return command
 }

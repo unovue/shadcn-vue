@@ -7,7 +7,7 @@ const THEMES = baseColors.filter(
 
 const COOKIE_NAME = 'user_config'
 export type Layout = 'fixed' | 'full'
-export type PackageManager = 'pnpm' | 'npm' | 'yarn' | 'bun'
+export type PackageManager = 'pnpm' | 'npm' | 'yarn' | 'bun' | 'vlt'
 export type InstallationType = 'cli' | 'manual'
 
 export const useConfig = createSharedComposable(() => {

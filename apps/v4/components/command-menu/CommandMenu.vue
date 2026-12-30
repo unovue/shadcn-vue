@@ -57,15 +57,16 @@ const pmToDlxCommand: Record<string, string> = {
   yarn: 'yarn dlx',
   pnpm: 'pnpm dlx',
   bun: 'bunx',
+  vlt: 'vlx',
 }
 
-const packageManager = config.config.value.packageManager || 'pnpm'
+const dlxCommand = computed(() => pmToDlxCommand[config.config.value.packageManager || 'pnpm'])
 
 function handlePageHighlight(isComponent: boolean, item: { path: string, title?: string }) {
   if (isComponent) {
     const componentName = item.path.split('/').pop()
     selectedType.value = 'component'
-    copyPayload.value = `${pmToDlxCommand[packageManager]} shadcn-vue@latest add ${componentName}`
+    copyPayload.value = `${dlxCommand.value} shadcn-vue@latest add ${componentName}`
   }
   else {
     selectedType.value = 'page'
@@ -80,7 +81,7 @@ function handleColorHighlight(color: Color) {
 
 function handleBlockHighlight(block: { name: string, description: string, categories: string[] }) {
   selectedType.value = 'block'
-  copyPayload.value = `${pmToDlxCommand[packageManager]} shadcn-vue@latest add ${block.name}`
+  copyPayload.value = `${dlxCommand.value} shadcn-vue@latest add ${block.name}`
 }
 
 function runCommand(command: () => unknown) {
