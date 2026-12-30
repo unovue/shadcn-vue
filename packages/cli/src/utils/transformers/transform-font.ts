@@ -3,6 +3,9 @@ import type { TransformOpts } from '.'
 import { promises as fs } from 'node:fs'
 
 const FONT_HEADING_CLASS = 'cn-font-heading'
+// Whole class names, with or without variants, so that my-cn-font-heading and import paths don't match.
+const RE_FONT_HEADING = /(?<!\S)(\S+:)?cn-font-heading(?!\S)/g
+const RE_FONT_HEADING_WITH_SPACE = /\s+(?:\S+:)?cn-font-heading(?!\S)|^(?:\S+:)?cn-font-heading(?:\s+|$)/g
 
 // Transforms the cn-font-heading class of titles.
 // If the project's CSS defines --font-heading, replaces it with font-heading.
@@ -12,8 +15,8 @@ export async function transformFont(opts: TransformOpts): Promise<CodemodPlugin>
     && /--font-heading\s*:/.test(await readCss(opts.config.resolvedPaths.tailwindCss))
 
   const processClassString = (classString: string) => hasFontHeading
-    ? classString.replace(/\bcn-font-heading\b/g, 'font-heading')
-    : classString.replace(/\bcn-font-heading\s|\s?\bcn-font-heading$/g, '')
+    ? classString.replace(RE_FONT_HEADING, '$1font-heading')
+    : classString.replace(RE_FONT_HEADING_WITH_SPACE, '')
 
   return {
     type: 'codemod',

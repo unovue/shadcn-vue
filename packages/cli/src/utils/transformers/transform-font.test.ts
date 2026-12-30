@@ -54,4 +54,16 @@ describe('transformFont', () => {
     expect(await transformTemplate(title, css)).toContain(`cn('text-base font-medium', props.class)`)
     expect(await transformTemplate(`<h3 :class="cn('text-base cn-font-heading', props.class)" />`, css)).toContain(`cn('text-base', props.class)`)
   })
+
+  it.each([
+    ['with-heading.css', 'hover:font-heading text-base my-cn-font-heading'],
+    ['without-heading.css', 'text-base my-cn-font-heading'],
+  ])('matches whole class names with their variants with %s', async (css, expected) => {
+    expect(await transformTemplate(`<p class="hover:cn-font-heading text-base my-cn-font-heading" />`, css)).toContain(`class="${expected}"`)
+  })
+
+  it.each(['with-heading.css', 'without-heading.css'])('keeps import paths with %s', async (css) => {
+    const code = `import Heading from './cn-font-heading.vue'\n`
+    expect(await transformFile('index.ts', code, css)).toContain(`'./cn-font-heading.vue'`)
+  })
 })
