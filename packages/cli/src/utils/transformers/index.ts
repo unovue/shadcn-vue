@@ -2,8 +2,8 @@ import type { z } from 'zod'
 import type { registryBaseColorSchema } from '@/src/schema'
 import type { Config } from '@/src/utils/get-config'
 import path from 'pathe'
-import { transform as metaTransform } from 'vue-metamorph'
 import { getRegistryIcons } from '@/src/registry/api'
+import { runCodemods } from '@/src/utils/transformers/run-codemods'
 import { transformCssVars } from '@/src/utils/transformers/transform-css-vars'
 import { transformImport } from '@/src/utils/transformers/transform-import'
 import { transformRtl } from '@/src/utils/transformers/transform-rtl'
@@ -53,7 +53,7 @@ export async function transform(opts: TransformOpts) {
 
   const registryIcons = await getRegistryIcons()
 
-  return metaTransform(source, opts.filename, [
+  return runCodemods(source, opts.filename, [
     transformImport(opts),
     transformCssVars(opts),
     transformRtl(opts),
@@ -61,5 +61,5 @@ export async function transform(opts: TransformOpts) {
     transformIcons(opts, registryIcons),
     transformMenu(opts),
     transformStyle(opts),
-  ]).code
+  ])
 }

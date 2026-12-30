@@ -208,3 +208,27 @@ const labelClass = computed(() => cn('relative', (props.size ?? 'sm') === 'sm' &
   expect(v4).toContain(`isActive || 'tw:opacity-50'`)
   expect(v4).toContain(`contentClass ?? 'tw:static'`)
 })
+
+it('keeps & in the static classes that get a prefix', async () => {
+  const result = await transform({
+    filename: 'app.vue',
+    raw: `<template>
+  <div class="[&_svg]:size-4 [&>span]:hidden" />
+</template>
+`,
+    config: {
+      tailwind: {
+        baseColor: 'stone',
+        prefix: 'tw-',
+      },
+      aliases: {
+        components: '@/components',
+        utils: '@/lib/utils',
+      },
+      typescript: true,
+    },
+    baseColor: 'stone',
+  })
+
+  expect(result).toContain('class="[&_svg]:tw-size-4 [&>span]:tw-hidden"')
+})

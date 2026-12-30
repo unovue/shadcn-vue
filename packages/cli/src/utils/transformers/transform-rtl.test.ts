@@ -1,7 +1,13 @@
 import type { Config } from '@/src/utils/get-config'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { transform as metaTransform } from 'vue-metamorph'
+import { transform } from '.'
 import { applyRtlMapping, transformRtl } from './transform-rtl'
+
+vi.mock('@/src/registry/api', async importOriginal => ({
+  ...await importOriginal<typeof import('@/src/registry/api')>(),
+  getRegistryIcons: async () => ({}),
+}))
 
 const baseConfig: Config = {
   style: 'new-york',
@@ -72,6 +78,38 @@ describe('applyRtlMapping', () => {
   it('maps rounded corners', () => {
     expect(applyRtlMapping('rounded-tl-md')).toBe('rounded-ss-md')
     expect(applyRtlMapping('rounded-br-lg')).toBe('rounded-ee-lg')
+  })
+
+  it('maps rounded sides and corners without a value', () => {
+    expect(applyRtlMapping('rounded-l')).toBe('rounded-s')
+    expect(applyRtlMapping('rounded-r')).toBe('rounded-e')
+    expect(applyRtlMapping('rounded-tl')).toBe('rounded-ss')
+    expect(applyRtlMapping('rounded-tr')).toBe('rounded-se')
+    expect(applyRtlMapping('rounded-bl')).toBe('rounded-es')
+    expect(applyRtlMapping('rounded-br')).toBe('rounded-ee')
+    expect(applyRtlMapping('first:rounded-l last:rounded-r')).toBe(
+      'first:rounded-s last:rounded-e',
+    )
+  })
+
+  it('does not map rounded utilities that only start with rounded-l or rounded-r', () => {
+    expect(applyRtlMapping('rounded-lg')).toBe('rounded-lg')
+    expect(applyRtlMapping('rounded-r-lg')).toBe('rounded-e-lg')
+  })
+
+  it('is idempotent when run on its own output', () => {
+    const inputs = [
+      'space-x-4',
+      'divide-x',
+      'translate-x-2',
+      'hover:-translate-x-1/2',
+      'cursor-w-resize',
+      'ml-2 rounded-l space-x-2 -translate-x-full cn-rtl-flip',
+    ]
+    for (const input of inputs) {
+      const once = applyRtlMapping(input)
+      expect(applyRtlMapping(once)).toBe(once)
+    }
   })
 })
 
@@ -159,4 +197,15 @@ const x = 'ml-4'
     // title string literal is not inside a class attribute → untouched
     expect(result).toContain('\'ml-4 should not change\'')
   })
+})
+
+it('keeps & in the static classes of an added file', async () => {
+  const raw = `<template>
+  <div class="[&_svg]:size-4 [&>span]:hidden ml-2" />
+</template>
+`
+  // Without a project path, `transform` does not search the disk.
+  const config = { ...rtlConfig, resolvedPaths: undefined } as unknown as Config
+  const result = await transform({ filename: 'test.vue', raw, config })
+  expect(result).toContain('class="[&_svg]:size-4 [&>span]:hidden ms-2"')
 })

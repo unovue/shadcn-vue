@@ -49,6 +49,21 @@ export const siteConfig = {
   ],
 }
 
+export interface Sponsor {
+  name: string
+  href: string
+  logo: string
+}
+
+// Featured sponsors shown in the docs sidebar.
+export const sponsors: Sponsor[] = [
+  {
+    name: 'Nexconn - Chat SDK (10k Free)',
+    href: 'https://www.nexconn.ai/free-chat-api?utm_source=github_shadcn_vue',
+    logo: '/sponsors/nexconn.png',
+  },
+]
+
 export const META_THEME_COLORS = {
   light: '#ffffff',
   dark: '#09090b',

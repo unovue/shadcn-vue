@@ -149,4 +149,35 @@ import { foo } from './ml-4'
     expect(result).toContain('rtl:rotate-180')
     expect(result).not.toContain('cn-rtl-flip')
   })
+
+  it('keeps & in the static classes that it rewrites', () => {
+    const input = `<template>
+  <div class="[&_svg]:size-4 [&>span]:hidden ml-2" />
+  <div class='[&_svg]:size-4 ml-2' />
+  <div class="bg-[url(/hero.png?w=800&q=80)] ml-2" />
+  <div class="before:content-['&amp;lt;'] ml-2" />
+  <div class="[&amp;_svg]:size-4" />
+</template>
+`
+    expect(migrateRtlFile(input, 'Component.vue', baseConfig)).toBe(`<template>
+  <div class="[&_svg]:size-4 [&>span]:hidden ms-2" />
+  <div class="[&_svg]:size-4 ms-2" />
+  <div class="bg-[url(/hero.png?w=800&q=80)] ms-2" />
+  <div class="before:content-['&amp;lt;'] ms-2" />
+  <div class="[&amp;_svg]:size-4" />
+</template>
+`)
+  })
+
+  it('leaves a file unchanged when migrated a second time', () => {
+    const input = `<template>
+  <div class="flex space-x-2 rounded-l -translate-x-1/2 cursor-w-resize" />
+</template>
+`
+    const once = migrateRtlFile(input, 'Component.vue', baseConfig)
+    const twice = migrateRtlFile(once, 'Component.vue', baseConfig)
+    expect(once).toContain('rtl:space-x-reverse')
+    expect(once).toContain('rounded-s')
+    expect(twice).toBe(once)
+  })
 })
