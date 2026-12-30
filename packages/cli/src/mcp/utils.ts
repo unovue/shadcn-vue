@@ -5,8 +5,8 @@ import { getRegistriesConfig } from '@/src/registry/api'
 
 const SHADCN_CLI_COMMAND = 'shadcn-vue'
 
-export async function npxShadcnVue(command: string) {
-  const packageRunner = await detectPackageManager(process.cwd())
+export async function npxShadcnVue(command: string, cwd = process.cwd()) {
+  const packageRunner = await detectPackageManager(cwd)
 
   return `${packageRunner?.name} ${SHADCN_CLI_COMMAND} ${command}`
 }
@@ -24,7 +24,10 @@ export async function getMcpConfig(cwd = process.cwd()) {
  * Awaits command generation while preserving item order and metadata.
  *
  * @param results - Registry items and their pagination information.
- * @param options - Optional query and registry names to include in the heading.
+ * @param options - Optional heading details and project directory.
+ * @param options.query - Search query to include in the heading.
+ * @param options.registries - Registry names to include in the heading.
+ * @param options.cwd - Project directory used to detect the package manager for add commands.
  * @returns Formatted MCP response text, including a next-page hint when available.
  */
 export async function formatSearchResultsWithPagination(
@@ -32,9 +35,10 @@ export async function formatSearchResultsWithPagination(
   options?: {
     query?: string
     registries?: string[]
+    cwd?: string
   },
 ) {
-  const { query, registries } = options || {}
+  const { query, registries, cwd } = options || {}
 
   const formattedItems = await Promise.all(results.items.map(async (item) => {
     const parts: string[] = [`- ${item.name}`]
@@ -52,7 +56,7 @@ export async function formatSearchResultsWithPagination(
     }
 
     parts.push(
-      `\n  Add command: \`${await npxShadcnVue(`add ${item.addCommandArgument}`)}\``,
+      `\n  Add command: \`${await npxShadcnVue(`add ${item.addCommandArgument}`, cwd)}\``,
     )
 
     return parts.join(' ')
