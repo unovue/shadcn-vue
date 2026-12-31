@@ -1,4 +1,4 @@
-import path from 'node:path'
+import path from 'pathe'
 import { expect, it } from 'vitest'
 
 import { getItemTargetPath } from '../../src/registry/api'

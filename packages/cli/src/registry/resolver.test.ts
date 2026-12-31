@@ -1,3 +1,6 @@
+import fs from "node:fs/promises"
+import { tmpdir } from "node:os"
+import path from "node:path"
 import { http, HttpResponse } from "msw"
 import { setupServer } from "msw/node"
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
@@ -156,5 +159,59 @@ describe("resolveRegistryTree - shared dependencies", () => {
     expect(tree?.registryDependencies).toBeUndefined()
     expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
+  })
+
+  it("should order a local dependency before its dependent when item name differs from filename", async () => {
+    const tempDir = await fs.mkdtemp(path.join(tmpdir(), "shadcn-resolver-"))
+    const depFile = path.join(tempDir, "dep.json")
+    const appFile = path.join(tempDir, "app.json")
+
+    await fs.writeFile(
+      depFile,
+      JSON.stringify({
+        name: "helper",
+        type: "registry:ui",
+        files: [
+          {
+            path: "shared.ts",
+            type: "registry:file",
+            target: "~/shared.ts",
+            content: "from dependency",
+          },
+        ],
+      }),
+    )
+    await fs.writeFile(
+      appFile,
+      JSON.stringify({
+        name: "app",
+        type: "registry:ui",
+        registryDependencies: [depFile],
+        files: [
+          {
+            path: "shared.ts",
+            type: "registry:file",
+            target: "~/shared.ts",
+            content: "from dependent",
+          },
+        ],
+      }),
+    )
+
+    try {
+      const tree = await resolveRegistryTree(
+        [appFile],
+        createConfig({
+          resolvedPaths: { cwd: tempDir, ui: path.join(tempDir, "ui") },
+        }),
+        { useCache: false },
+      )
+
+      expect(tree?.files).toHaveLength(1)
+      expect(tree?.files?.[0]?.content).toBe("from dependent")
+    }
+    finally {
+      await fs.rm(tempDir, { recursive: true, force: true })
+    }
   })
 })
