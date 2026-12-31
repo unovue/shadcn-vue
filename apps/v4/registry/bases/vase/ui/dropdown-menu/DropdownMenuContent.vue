@@ -24,13 +24,11 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 function onBeforeEnter(el: Element) {
-  el.removeAttribute("data-closed")
-  el.setAttribute("data-open", "")
+  el.setAttribute("data-state", "open")
 }
 
 function onBeforeLeave(el: Element) {
-  el.removeAttribute("data-open")
-  el.setAttribute("data-closed", "")
+  el.setAttribute("data-state", "closed")
 }
 </script>
 
@@ -47,7 +45,7 @@ function onBeforeLeave(el: Element) {
         <Menu.Popup
           data-slot="dropdown-menu-content"
           v-bind="$attrs"
-          :class="cn('cn-dropdown-menu-content cn-dropdown-menu-content-logical cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto data-closed:overflow-hidden', props.class)"
+          :class="cn('cn-dropdown-menu-content cn-dropdown-menu-content-logical cn-menu-target cn-menu-translucent z-50 max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-[state=closed]:overflow-hidden', props.class)"
         >
           <slot />
         </Menu.Popup>

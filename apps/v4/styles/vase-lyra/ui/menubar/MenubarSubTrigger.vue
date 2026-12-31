@@ -24,7 +24,7 @@ const props = defineProps<Props>()
         :data-inset="inset ? '' : undefined"
         :data-disabled="state.disabled ? '' : undefined"
         :class="cn(
-          'focus:bg-accent focus:text-accent-foreground data-open:bg-accent data-open:text-accent-foreground gap-2 rounded-none px-2 py-2 text-xs data-inset:pl-8 [&_svg:not([class*=size-])]:size-4 flex cursor-default items-center outline-none select-none data-popup-open:bg-accent data-popup-open:text-accent-foreground',
+          'focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground gap-2 rounded-none px-2 py-2 text-xs data-inset:pl-8 [&_svg:not([class*=size-])]:size-4 flex cursor-default items-center outline-none select-none data-popup-open:bg-accent data-popup-open:text-accent-foreground',
           props.class,
         )"
       >

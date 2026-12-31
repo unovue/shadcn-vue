@@ -18,13 +18,11 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 function onBeforeEnter(el: Element) {
-  el.removeAttribute("data-closed")
-  el.setAttribute("data-open", "")
+  el.setAttribute("data-state", "open")
 }
 
 function onBeforeLeave(el: Element) {
-  el.removeAttribute("data-open")
-  el.setAttribute("data-closed", "")
+  el.setAttribute("data-state", "closed")
 }
 </script>
 

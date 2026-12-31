@@ -24,13 +24,11 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 function onBeforeEnter(el: Element) {
-  el.removeAttribute("data-closed")
-  el.setAttribute("data-open", "")
+  el.setAttribute("data-state", "open")
 }
 
 function onBeforeLeave(el: Element) {
-  el.removeAttribute("data-open")
-  el.setAttribute("data-closed", "")
+  el.setAttribute("data-state", "closed")
 }
 </script>
 
@@ -47,7 +45,7 @@ function onBeforeLeave(el: Element) {
         <Combobox.Popup
           data-slot="combobox-content"
           v-bind="$attrs"
-          :class="cn('cn-combobox-content cn-combobox-content-logical cn-menu-target cn-menu-translucent group/combobox-content relative z-50 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin)', props.class)"
+          :class="cn('cn-combobox-content cn-combobox-content-logical cn-menu-target cn-menu-translucent group/combobox-content relative z-50 max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) outline-hidden', props.class)"
         >
           <slot />
         </Combobox.Popup>

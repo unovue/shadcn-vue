@@ -24,13 +24,11 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 function onBeforeEnter(el: Element) {
-  el.removeAttribute("data-closed")
-  el.setAttribute("data-open", "")
+  el.setAttribute("data-state", "open")
 }
 
 function onBeforeLeave(el: Element) {
-  el.removeAttribute("data-open")
-  el.setAttribute("data-closed", "")
+  el.setAttribute("data-state", "closed")
 }
 </script>
 
@@ -47,7 +45,7 @@ function onBeforeLeave(el: Element) {
         <Tooltip.Popup
           data-slot="tooltip-content"
           v-bind="$attrs"
-          :class="cn('cn-tooltip-content cn-tooltip-content-logical w-fit max-w-xs origin-(--transform-origin) bg-foreground text-background', props.class)"
+          :class="cn('cn-tooltip-content cn-tooltip-content-logical w-fit max-w-xs origin-(--transform-origin) bg-foreground text-background outline-hidden', props.class)"
         >
           <slot />
 

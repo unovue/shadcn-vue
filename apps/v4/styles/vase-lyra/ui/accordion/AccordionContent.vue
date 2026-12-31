@@ -27,7 +27,7 @@ const props = defineProps<Props>()
     <Accordion.Panel
       data-slot="accordion-content"
       v-bind="$attrs"
-      class="data-open:animate-accordion-down data-closed:animate-accordion-up text-xs overflow-hidden"
+      class="data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up text-xs overflow-hidden"
     >
       <div
         :class="cn(

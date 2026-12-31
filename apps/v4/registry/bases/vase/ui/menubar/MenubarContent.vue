@@ -24,13 +24,11 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 function onBeforeEnter(el: Element) {
-  el.removeAttribute("data-closed")
-  el.setAttribute("data-open", "")
+  el.setAttribute("data-state", "open")
 }
 
 function onBeforeLeave(el: Element) {
-  el.removeAttribute("data-open")
-  el.setAttribute("data-closed", "")
+  el.setAttribute("data-state", "closed")
 }
 </script>
 
@@ -48,9 +46,9 @@ function onBeforeLeave(el: Element) {
           data-slot="menubar-content"
           v-bind="$attrs"
           :class="cn(
-            'cn-menubar-content cn-menubar-content-logical cn-menu-target cn-menu-translucent z-50 origin-(--transform-origin) overflow-hidden',
+            'cn-menubar-content cn-menubar-content-logical cn-menu-target cn-menu-translucent z-50 origin-(--transform-origin) overflow-hidden outline-none',
             // Vase UI sets data-instant at a move between menus. Vue keeps a leaving popup until its transition ends. Hide that popup at once, and give the popups a duration of 0.
-            'data-instant:duration-0 data-instant:data-closed:hidden',
+            'data-instant:duration-0 data-instant:data-[state=closed]:hidden',
             props.class,
           )"
         >
