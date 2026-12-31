@@ -9,7 +9,8 @@ export default defineNuxtConfig({
   modules: ['@nuxtjs/color-mode', '@nuxt/content', 'nuxt-shiki', 'nuxt-og-image', '@nuxt/image', '@nuxt/fonts'],
   components: [
     { path: '~/components', ignore: ['_internal/*', '_internal/**/*', 'examples/*', 'examples/**/*'] },
-    { path: '~/components/demo', pathPrefix: false },
+    // The demos of a base (demo/<base>) replace the shared demos of the same name by path, so they are not global components.
+    { path: '~/components/demo', pathPrefix: false, ignore: ['*/**'] },
     { path: '~/components/content', global: true, pathPrefix: false },
     {
       path: '~/registry/new-york-v4/ui/accordion',
@@ -53,6 +54,7 @@ export default defineNuxtConfig({
   vite: {
     optimizeDeps: {
       include: [
+        '@dnd-kit/abstract/modifiers',
         '@lucide/vue',
         '@vase-ui/vue/accordion',
         '@vase-ui/vue/alert-dialog',
@@ -90,25 +92,22 @@ export default defineNuxtConfig({
         '@vueuse/core',
         'class-variance-authority',
         'cn',
+        'dnd-kit-vue',
+        'qrcode',
         'reka-ui',
-        'temporal-polyfill/global',
+        'shiki/langs/astro.mjs',
+        'shiki/langs/bash.mjs',
+        'shiki/langs/js.mjs',
+        'shiki/langs/toml.mjs',
+        'shiki/langs/ts.mjs',
+        'shiki/themes/github-light-default.mjs',
+        'shiki/themes/min-dark.mjs',
+        'shiki/themes/min-light.mjs',
+        'temporal-polyfill/full/global',
         'temporal-polyfill/shim',
       ],
     },
     plugins: [tailwindcss() as any],
-    ssr: {
-      noExternal: [
-        '@tabler/icons-vue',
-        '@lucide/vue',
-        '@hugeicons/vue',
-        '@hugeicons/core-free-icons',
-        '@phosphor-icons/vue',
-        '@remixicon/vue',
-      ],
-    },
-  },
-  build: {
-    transpile: ['vee-validate', 'vue-sonner'],
   },
   routeRules: {
     // Static assets - immutable, long cache
@@ -192,5 +191,11 @@ export default defineNuxtConfig({
       { name: 'Geist', weights: [400, 500, 600, 700], global: true },
       { name: 'Geist Mono', weights: [400, 500], global: true },
     ],
+  },
+  ogImage: {
+    // Each page that has an OG image is prerendered. The worker then needs no renderer and no secret for signed image URLs.
+    zeroRuntime: true,
+    // The build renders the pages and the images in one thread, so an image can wait longer than the default of 15 s.
+    security: { renderTimeout: 60_000 },
   },
 })
