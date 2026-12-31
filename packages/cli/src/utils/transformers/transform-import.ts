@@ -43,9 +43,9 @@ export function transformImport(opts: TransformOpts): CodemodPlugin {
                 }
 
                 // Replace `import { cn } from "@/lib/utils"` or `await import("@/lib/utils")`
-                if ((utilsImport === updatedImport || updatedImport === '@/lib/utils')
+                if ((utilsImport === updatedImport || updatedImport === '@/lib/utils' || sourcePath === '@/lib/utils')
                   && config.aliases.utils
-                  && getImportedNames(path.parent).includes('cn')) {
+                  && takesCn(path.parent)) {
                   path.node.value = config.aliases.utils
                   transformCount++
                 }
@@ -61,20 +61,21 @@ export function transformImport(opts: TransformOpts): CodemodPlugin {
   }
 }
 
-// The names that `import { a }`, `export { a } from` or `const { a } = await import()` take from a module.
-function getImportedNames(parentPath: any): string[] {
+// Whether `cn` can come from this import. When it takes the whole module, such as `export *`
+// or `import().then()`, it can.
+function takesCn(parentPath: any): boolean {
   const { type, specifiers } = parentPath.value
 
   if (type === 'ImportExpression') {
     const awaitPath = parentPath.parent
     const declarator = awaitPath?.value.type === 'AwaitExpression' ? awaitPath.parent?.value : undefined
 
-    return declarator?.type === 'VariableDeclarator' && declarator.id.type === 'ObjectPattern'
-      ? declarator.id.properties.map((property: any) => property.key?.name)
-      : []
+    return declarator?.type !== 'VariableDeclarator'
+      || declarator.id.type !== 'ObjectPattern'
+      || declarator.id.properties.some((property: any) => property.type !== 'Property' || property.key.name === 'cn')
   }
 
-  return specifiers?.map((specifier: any) => specifier.local?.name) ?? []
+  return specifiers?.some((specifier: any) => (specifier.imported ?? specifier.local)?.name === 'cn') ?? true
 }
 
 function updateImportAliases(

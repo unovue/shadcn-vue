@@ -345,3 +345,54 @@ const Map = defineAsyncComponent(() => import("@/components/Map.vue"))
 
   expect(result).toContain(`import('~/src/components/Map.vue')`)
 })
+
+it.each([
+  'import { cn } from "@/lib/utils"',
+  'import { cn as merge } from "@/lib/utils"',
+  'export { cn } from "@/lib/utils"',
+  'export * from "@/lib/utils"',
+  'export * as utils from "@/lib/utils"',
+  'const { cn } = await import("@/lib/utils")',
+  'const { valueUpdater, ...rest } = await import("@/lib/utils")',
+  'const cn = (await import("@/lib/utils")).cn',
+  'import("@/lib/utils").then(({ cn }) => cn("p-4"))',
+  'type Cn = typeof import("@/lib/utils").cn',
+])('uses the utils alias for a remote registry: %s', async (raw) => {
+  const result = await transform({
+    filename: 'app.ts',
+    raw,
+    config: {
+      aliases: {
+        components: '~/src/components',
+        utils: '~/src/helpers/cn',
+        lib: '~/src/lib',
+      },
+      typescript: true,
+    },
+    isRemote: true,
+  })
+
+  expect(result.trim()).toBe(raw.replace('"@/lib/utils"', '\'~/src/helpers/cn\''))
+})
+
+it.each([
+  'import { valueUpdater } from "@/lib/utils"',
+  'const { valueUpdater } = await import("@/lib/utils")',
+  'const { cn } = await import("@/lib/utils/cn")',
+])('keeps the lib alias when cn is not taken from utils: %s', async (raw) => {
+  const result = await transform({
+    filename: 'app.ts',
+    raw,
+    config: {
+      aliases: {
+        components: '~/src/components',
+        utils: '~/src/helpers/cn',
+        lib: '~/src/lib',
+      },
+      typescript: true,
+    },
+    isRemote: true,
+  })
+
+  expect(result.trim()).toBe(raw.replace(/"@\/(.*?)"/, '\'~/src/$1\''))
+})
