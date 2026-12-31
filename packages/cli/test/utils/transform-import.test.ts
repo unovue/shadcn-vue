@@ -270,3 +270,78 @@ import { buttonVariants } from "@/registry/new-york-v4/ui/button"
   expect(result).toContain(`import { cn } from "cn"`)
   expect(result).not.toContain('utils')
 })
+
+it.each([
+  {
+    name: 'default aliases',
+    aliases: {
+      components: '@/components',
+      utils: '@/lib/utils',
+      ui: '@/components/ui',
+      lib: '@/lib',
+    },
+  },
+  {
+    name: 'custom aliases',
+    aliases: {
+      components: '~/src/components',
+      utils: '~/src/utils',
+      ui: '~/src/ui',
+      lib: '~/src/lib',
+    },
+  },
+])('transforms dynamic imports, import types and re-exports: $name', async ({ aliases }) => {
+  const result = await transform({
+    filename: 'app.ts',
+    raw: `export { Button } from "@/registry/new-york-v4/ui/button"
+export * from "@/registry/new-york-v4/lib/format"
+export { cn } from "@/lib/utils"
+export const Chart = defineAsyncComponent(() => import("@/registry/new-york-v4/ui/chart"))
+export type ChartProps = import("@/registry/new-york-v4/ui/chart").ChartProps
+const { cn: merge } = await import("@/lib/utils")
+const vue = await import("vue")
+const path = join("@/registry/new-york-v4/ui/chart")
+`,
+    config: {
+      aliases,
+      typescript: true,
+    },
+  })
+
+  // Rewritten paths get single quotes, the others keep theirs.
+  expect(result.replace(/"/g, '\'')).toBe(`export { Button } from '${aliases.ui}/button'
+export * from '${aliases.lib}/format'
+export { cn } from '${aliases.utils}'
+export const Chart = defineAsyncComponent(() => import('${aliases.ui}/chart'))
+export type ChartProps = import('${aliases.ui}/chart').ChartProps
+const { cn: merge } = await import('${aliases.utils}')
+const vue = await import('vue')
+const path = join('@/registry/new-york-v4/ui/chart')
+`)
+})
+
+it('transforms dynamic imports in a vue file of a remote registry', async () => {
+  const result = await transform({
+    filename: 'Dashboard.vue',
+    raw: `<script setup lang="ts">
+import { defineAsyncComponent } from "vue"
+
+const Map = defineAsyncComponent(() => import("@/components/Map.vue"))
+</script>
+
+<template>
+  <Map />
+</template>
+`,
+    config: {
+      aliases: {
+        components: '~/src/components',
+        utils: '~/src/utils',
+      },
+      typescript: true,
+    },
+    isRemote: true,
+  })
+
+  expect(result).toContain(`import('~/src/components/Map.vue')`)
+})

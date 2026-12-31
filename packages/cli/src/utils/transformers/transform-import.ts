@@ -1,6 +1,16 @@
 import type { CodemodPlugin } from 'vue-metamorph'
 import type { TransformOpts } from '.'
 
+// The nodes that hold the path of a module: `import ... from`, `export ... from`,
+// `import()` and the type `import().Foo`.
+const MODULE_SPECIFIER_PARENTS = [
+  'ImportDeclaration',
+  'ExportNamedDeclaration',
+  'ExportAllDeclaration',
+  'ImportExpression',
+  'TSImportType',
+]
+
 export function transformImport(opts: TransformOpts): CodemodPlugin {
   return {
     type: 'codemod',
@@ -23,9 +33,7 @@ export function transformImport(opts: TransformOpts): CodemodPlugin {
             if (typeof path.node.value === 'string') {
               const parent = path.parent.value
 
-              // Handle both static imports and dynamic imports
-              if (parent.type === 'ImportDeclaration'
-                || (parent.type === 'CallExpression' && parent.callee?.name === 'import')) {
+              if (MODULE_SPECIFIER_PARENTS.includes(parent.type)) {
                 const sourcePath = path.node.value
                 const updatedImport = updateImportAliases(sourcePath, config, isRemote)
 
@@ -35,41 +43,11 @@ export function transformImport(opts: TransformOpts): CodemodPlugin {
                 }
 
                 // Replace `import { cn } from "@/lib/utils"` or `await import("@/lib/utils")`
-                if (utilsImport === updatedImport || updatedImport === '@/lib/utils') {
-                  // For static imports, check named imports
-                  if (parent.type === 'ImportDeclaration') {
-                    const namedImports: string[] = parent.specifiers?.map(
-                      (node: { local?: { name?: string } }) => node.local?.name ?? '',
-                    ) ?? []
-                    const isCnImport = namedImports.find(i => i === 'cn')
-
-                    if (isCnImport && config.aliases.utils) {
-                      path.node.value = utilsImport === updatedImport
-                        ? updatedImport.replace(utilsImport, config.aliases.utils)
-                        : config.aliases.utils
-                      transformCount++
-                    }
-                  }
-                  // For dynamic imports, we need to check the context differently
-                  // This is a simplified approach - you might need more sophisticated checking
-                  else if (parent.type === 'CallExpression') {
-                    // Check if this dynamic import is destructuring cn
-                    // This would require more complex AST traversal to determine usage
-                    const grandParent = path.parent.parent?.value
-                    if (grandParent?.type === 'VariableDeclarator'
-                      && grandParent.id?.type === 'ObjectPattern') {
-                      const hasCnProperty = grandParent.id.properties?.some(
-                        (prop: { key?: { name?: string } }) => prop.key?.name === 'cn',
-                      )
-
-                      if (hasCnProperty && config.aliases.utils) {
-                        path.node.value = utilsImport === updatedImport
-                          ? updatedImport.replace(utilsImport, config.aliases.utils)
-                          : config.aliases.utils
-                        transformCount++
-                      }
-                    }
-                  }
+                if ((utilsImport === updatedImport || updatedImport === '@/lib/utils')
+                  && config.aliases.utils
+                  && getImportedNames(path.parent).includes('cn')) {
+                  path.node.value = config.aliases.utils
+                  transformCount++
                 }
               }
             }
@@ -81,6 +59,22 @@ export function transformImport(opts: TransformOpts): CodemodPlugin {
       return transformCount
     },
   }
+}
+
+// The names that `import { a }`, `export { a } from` or `const { a } = await import()` take from a module.
+function getImportedNames(parentPath: any): string[] {
+  const { type, specifiers } = parentPath.value
+
+  if (type === 'ImportExpression') {
+    const awaitPath = parentPath.parent
+    const declarator = awaitPath?.value.type === 'AwaitExpression' ? awaitPath.parent?.value : undefined
+
+    return declarator?.type === 'VariableDeclarator' && declarator.id.type === 'ObjectPattern'
+      ? declarator.id.properties.map((property: any) => property.key?.name)
+      : []
+  }
+
+  return specifiers?.map((specifier: any) => specifier.local?.name) ?? []
 }
 
 function updateImportAliases(
