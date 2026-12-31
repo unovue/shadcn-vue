@@ -372,7 +372,7 @@ export interface MessageScrollerContext {
   setViewportElement: (element: HTMLElement | null) => void
   setPreserveScrollOnPrepend: (value: boolean) => void
   syncAfterScroll: () => void
-  userScrollIntent: () => void
+  userScrollIntent: (direction?: MessageScrollerButtonDirection) => void
 }
 
 export type RegisterMessage = (
@@ -879,7 +879,12 @@ function createEngine(props: MessageScrollerProviderProps) {
 
   // --- user intent + element setters -----------------------------------------
 
-  function userScrollIntent() {
+  function userScrollIntent(direction?: MessageScrollerButtonDirection) {
+    // A gesture toward the end cannot carry the reader away from the live
+    // edge, and at the bottom it moves nothing, so no scroll event would
+    // re-arm following afterwards.
+    if (mode === 'following-bottom' && direction === 'end')
+      return
     if (
       mode === 'following-bottom'
       || mode === 'anchored-to-message'
