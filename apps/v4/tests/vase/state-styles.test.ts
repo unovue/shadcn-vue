@@ -28,10 +28,14 @@ let unmount: (() => void) | undefined
 
 afterEach(() => unmount?.())
 
-/** Whether the element matches a state variant, such as `data-[state=open]:`, of the utility in its classes or in the shared style. */
+/** The classes of the element, with the utilities of the shared style in place of its `cn-*` classes. */
+function utilities(element: Element) {
+  return [...element.classList].flatMap(name => sharedStyle[name]?.split(' ') ?? name)
+}
+
+/** Whether the element matches a state variant, such as `data-[state=open]:`, of the utility. */
 function applies(element: Element, utility: string) {
-  return [...element.classList]
-    .flatMap(name => sharedStyle[name]?.split(' ') ?? name)
+  return utilities(element)
     .map(name => /^data-\[?([^:\]]+)\]?:(.+)$/.exec(name))
     .some(match => match?.[2] === utility && element.matches(`[data-${match[1]}]`))
 }
@@ -78,6 +82,8 @@ const popups: [string, () => VNodeChild, string[]][] = [
   ['tooltip', popup(Tooltip, TooltipContent), ['[data-slot=tooltip-content]']],
 ]
 
+const menubarMenu: typeof popups[number] = ['menubar menu', () => h(Menubar, null, popup(MenubarMenu, MenubarContent)), ['[data-slot=menubar-content]']]
+
 it.each(popups)('animates the open and the close: %s', async (_name, content, selectors) => {
   const elements = await render(content, selectors)
 
@@ -92,7 +98,8 @@ it.each(popups)('animates the open and the close: %s', async (_name, content, se
 })
 
 it('animates only the open of a menubar menu', async () => {
-  const [element] = await render(() => h(Menubar, null, popup(MenubarMenu, MenubarContent)), ['[data-slot=menubar-content]'])
+  const [_name, content, selectors] = menubarMenu
+  const [element] = await render(content, selectors)
 
   assert.equal(applies(element!, 'animate-in'), true)
 
@@ -100,6 +107,24 @@ it('animates only the open of a menubar menu', async () => {
   await flush()
 
   assert.equal(applies(element!, 'animate-in'), false)
+})
+
+it.each([...popups, menubarMenu])('hides the outline of the browser on each part that can take the focus: %s', async (_name, content, selectors) => {
+  const element = (await render(content, selectors)).at(-1)!
+  const parts = [element, ...element.querySelectorAll('[tabindex="-1"]')]
+
+  assert.ok(parts.every(part => utilities(part).some(name => /^outline-(?:none|hidden)$/.test(name))))
+})
+
+it('limits the height of a select only beside the trigger', async () => {
+  const [over] = await render(popup(Select, SelectContent), ['[data-slot=select-content]'])
+
+  assert.equal(applies(over!, '[--available-height:none]'), true)
+
+  unmount?.()
+  const [beside] = await render(popup(Select, SelectContent, { position: 'popper' }), ['[data-slot=select-content]'])
+
+  assert.equal(applies(beside!, '[--available-height:none]'), false)
 })
 
 const accordionItems: [string, keyof HTMLElementTagNameMap | Component | undefined, string][] = [

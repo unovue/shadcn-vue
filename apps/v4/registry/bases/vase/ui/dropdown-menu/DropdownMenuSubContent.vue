@@ -40,7 +40,7 @@ function onBeforeLeave(el: Element) {
         <Menu.Popup
           data-slot="dropdown-menu-sub-content"
           v-bind="$attrs"
-          :class="cn('cn-dropdown-menu-sub-content cn-dropdown-menu-content-logical cn-menu-target cn-menu-translucent z-50 max-w-(--available-width) origin-(--transform-origin) overflow-hidden', props.class)"
+          :class="cn('cn-dropdown-menu-sub-content cn-dropdown-menu-content-logical cn-menu-target cn-menu-translucent z-50 max-w-(--available-width) origin-(--transform-origin) overflow-hidden outline-none', props.class)"
         >
           <slot />
         </Menu.Popup>

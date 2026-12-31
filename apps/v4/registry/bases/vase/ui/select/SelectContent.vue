@@ -37,13 +37,14 @@ function onBeforeLeave(el: Element) {
 
 <template>
   <Select.Portal>
+    <!-- When the popup does not fit over the trigger, Vase UI places it beside the trigger from the height that it had before. `max-h-screen` limits that height. -->
     <Select.Positioner
       :side="side"
       :side-offset="sideOffset"
       :align="align"
       :align-offset="alignOffset"
       :align-item-with-trigger="position === 'item-aligned'"
-      class="isolate z-50"
+      class="isolate z-50 max-h-screen"
     >
       <Transition @before-enter="onBeforeEnter" @before-leave="onBeforeLeave">
         <Select.Popup
@@ -51,12 +52,14 @@ function onBeforeLeave(el: Element) {
           :data-align-trigger="position === 'item-aligned'"
           v-bind="$attrs"
           :class="cn(
-            'cn-select-content cn-select-content-logical cn-menu-target cn-menu-translucent relative z-50 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto data-[align-trigger=true]:animate-none!',
+            'cn-select-content cn-select-content-logical cn-menu-target cn-menu-translucent relative z-50 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto outline-none data-[align-trigger=true]:animate-none!',
+            // Vase UI sets the height of the popup that covers the trigger, and the popup grows while the list scrolls. The default limit would stop it.
+            'data-[side=none]:[--available-height:none]',
             props.class,
           )"
         >
           <SelectScrollUpButton />
-          <Select.List class="cn-select-viewport max-h-(--available-height) overflow-y-auto">
+          <Select.List class="cn-select-viewport max-h-(--available-height) overflow-y-auto outline-none">
             <slot />
           </Select.List>
           <SelectScrollDownButton />

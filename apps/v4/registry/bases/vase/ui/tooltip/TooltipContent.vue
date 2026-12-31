@@ -45,7 +45,7 @@ function onBeforeLeave(el: Element) {
         <Tooltip.Popup
           data-slot="tooltip-content"
           v-bind="$attrs"
-          :class="cn('cn-tooltip-content cn-tooltip-content-logical w-fit max-w-xs origin-(--transform-origin) bg-foreground text-background', props.class)"
+          :class="cn('cn-tooltip-content cn-tooltip-content-logical w-fit max-w-xs origin-(--transform-origin) bg-foreground text-background outline-hidden', props.class)"
         >
           <slot />
 
