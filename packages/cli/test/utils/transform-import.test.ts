@@ -349,6 +349,7 @@ const Map = defineAsyncComponent(() => import("@/components/Map.vue"))
 it.each([
   'import { cn } from "@/lib/utils"',
   'import { cn as merge } from "@/lib/utils"',
+  'import { "cn" as merge } from "@/lib/utils"',
   'import * as utils from "@/lib/utils"',
   'export { cn } from "@/lib/utils"',
   'export * from "@/lib/utils"',
@@ -379,9 +380,33 @@ it.each([
   expect(result.trim()).toBe(raw.replace('"@/lib/utils"', '\'~/src/helpers/cn\''))
 })
 
+it('uses the utils alias for the utils of a registry style', async () => {
+  const result = await transform({
+    filename: 'app.ts',
+    raw: `import { cn } from "@/registry/new-york-v4/lib/utils"
+export { cn } from "@/registry/new-york-v4/lib/utils"
+export { format } from "@/registry/new-york-v4/lib/utils/format"
+`,
+    config: {
+      aliases: {
+        components: '~/src/components',
+        utils: '~/src/helpers/cn',
+        lib: '~/src/lib',
+      },
+      typescript: true,
+    },
+  })
+
+  expect(result).toBe(`import { cn } from '~/src/helpers/cn'
+export { cn } from '~/src/helpers/cn'
+export { format } from '~/src/lib/utils/format'
+`)
+})
+
 it.each([
   'import { valueUpdater } from "@/lib/utils"',
   'const { valueUpdater } = await import("@/lib/utils")',
+  'const updater = (await import("@/lib/utils")).valueUpdater',
   'import("@/lib/utils").then(({ valueUpdater }) => valueUpdater)',
   'type Updater = typeof import("@/lib/utils").valueUpdater',
   'const { cn } = await import("@/lib/utils/cn")',

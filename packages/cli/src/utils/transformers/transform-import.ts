@@ -11,6 +11,9 @@ const MODULE_SPECIFIER_PARENTS = [
   'TSImportType',
 ]
 
+// `@/lib/utils`, also as the path of a registry style.
+const UTILS_PATH = /^@\/(?:registry\/[^/]+\/)?lib\/utils$/
+
 export function transformImport(opts: TransformOpts): CodemodPlugin {
   return {
     type: 'codemod',
@@ -43,7 +46,7 @@ export function transformImport(opts: TransformOpts): CodemodPlugin {
                 }
 
                 // Replace `import { cn } from "@/lib/utils"` or `await import("@/lib/utils")`
-                if ((utilsImport === updatedImport || updatedImport === '@/lib/utils' || sourcePath === '@/lib/utils')
+                if ((utilsImport === updatedImport || updatedImport === '@/lib/utils' || UTILS_PATH.test(sourcePath))
                   && config.aliases.utils
                   && takesCn(path.parent)) {
                   path.node.value = config.aliases.utils
@@ -73,9 +76,13 @@ function takesCn(parentPath: any): boolean {
   if (type === 'ImportExpression') {
     const user = parentPath.parent?.value
 
-    // `const { cn } = await import()`
     if (user?.type === 'AwaitExpression') {
-      return patternTakesCn(parentPath.parent.parent?.value.id)
+      const target = parentPath.parent.parent?.value
+
+      // `(await import()).cn` or `const { cn } = await import()`
+      return target?.type === 'MemberExpression' && !target.computed
+        ? target.property.name === 'cn'
+        : patternTakesCn(target?.id)
     }
 
     // `import().then(({ cn }) => {})`
@@ -88,13 +95,18 @@ function takesCn(parentPath: any): boolean {
 
   return specifiers?.some((specifier: any) =>
     specifier.type === 'ImportNamespaceSpecifier'
-    || (specifier.imported ?? specifier.local)?.name === 'cn') ?? true
+    || isCn(specifier.imported ?? specifier.local)) ?? true
 }
 
 function patternTakesCn(pattern: any): boolean {
   return pattern?.type !== 'ObjectPattern'
     || pattern.properties.some((property: any) =>
-      property.type !== 'Property' || (property.key.name ?? property.key.value) === 'cn')
+      property.type !== 'Property' || isCn(property.key))
+}
+
+// The name `cn`, or the string `"cn"`.
+function isCn(name: any): boolean {
+  return (name?.name ?? name?.value) === 'cn'
 }
 
 function updateImportAliases(
