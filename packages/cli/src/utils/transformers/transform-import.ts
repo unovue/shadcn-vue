@@ -62,20 +62,39 @@ export function transformImport(opts: TransformOpts): CodemodPlugin {
 }
 
 // Whether `cn` can come from this import. When it takes the whole module, such as `export *`
-// or `import().then()`, it can.
+// or `await import()`, it can.
 function takesCn(parentPath: any): boolean {
-  const { type, specifiers } = parentPath.value
+  const { type, specifiers, qualifier } = parentPath.value
 
-  if (type === 'ImportExpression') {
-    const awaitPath = parentPath.parent
-    const declarator = awaitPath?.value.type === 'AwaitExpression' ? awaitPath.parent?.value : undefined
-
-    return declarator?.type !== 'VariableDeclarator'
-      || declarator.id.type !== 'ObjectPattern'
-      || declarator.id.properties.some((property: any) => property.type !== 'Property' || property.key.name === 'cn')
+  if (type === 'TSImportType') {
+    return !qualifier || qualifier.name === 'cn'
   }
 
-  return specifiers?.some((specifier: any) => (specifier.imported ?? specifier.local)?.name === 'cn') ?? true
+  if (type === 'ImportExpression') {
+    const user = parentPath.parent?.value
+
+    // `const { cn } = await import()`
+    if (user?.type === 'AwaitExpression') {
+      return patternTakesCn(parentPath.parent.parent?.value.id)
+    }
+
+    // `import().then(({ cn }) => {})`
+    if (user?.type === 'MemberExpression' && user.property.name === 'then') {
+      return patternTakesCn(parentPath.parent.parent?.value.arguments?.[0]?.params?.[0])
+    }
+
+    return true
+  }
+
+  return specifiers?.some((specifier: any) =>
+    specifier.type === 'ImportNamespaceSpecifier'
+    || (specifier.imported ?? specifier.local)?.name === 'cn') ?? true
+}
+
+function patternTakesCn(pattern: any): boolean {
+  return pattern?.type !== 'ObjectPattern'
+    || pattern.properties.some((property: any) =>
+      property.type !== 'Property' || (property.key.name ?? property.key.value) === 'cn')
 }
 
 function updateImportAliases(
