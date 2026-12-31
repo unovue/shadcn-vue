@@ -2,8 +2,9 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { detectPackageManager } from 'nypm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { server } from '../../src/mcp'
-import { searchRegistries } from '../../src/registry'
+import { createServer, server } from '../../src/mcp'
+import { getRegistryItems, searchRegistries } from '../../src/registry'
+import { getRegistriesConfig } from '../../src/registry/api'
 
 vi.mock('nypm', () => ({ detectPackageManager: vi.fn() }))
 vi.mock('@/src/registry', () => ({
@@ -79,4 +80,119 @@ describe('mcp search and list add commands', () => {
       })
     },
   )
+})
+
+describe('createServer cwd option', () => {
+  const cwd = '/project/app'
+
+  async function connect(options?: Parameters<typeof createServer>[0]) {
+    const mcpServer = createServer(options)
+    const mcpClient = new Client({ name: 'mcp-cwd-test', version: '1.0.0' })
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
+    await mcpServer.connect(serverTransport)
+    await mcpClient.connect(clientTransport)
+    return {
+      client: mcpClient,
+      close: async () => {
+        await mcpClient.close()
+        await mcpServer.close()
+      },
+    }
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(detectPackageManager).mockResolvedValue({ name: 'pnpm', command: 'pnpm' })
+    vi.mocked(getRegistriesConfig).mockResolvedValue({
+      registries: {
+        '@shadcn': 'https://example.com/r/{name}.json',
+        '@acme': 'https://acme.com/r/{name}.json',
+      },
+    })
+    vi.mocked(searchRegistries).mockResolvedValue({
+      pagination: { total: 1, offset: 0, limit: 20, hasMore: false },
+      items: [
+        { name: 'button', type: 'registry:ui', registry: '@acme', addCommandArgument: '@acme/button' },
+      ],
+    })
+    vi.mocked(getRegistryItems).mockResolvedValue([
+      { name: 'button', type: 'registry:ui', files: [] },
+    ] as any)
+  })
+
+  it('reads registries and detects the package manager from the cwd option', async () => {
+    const { client: mcpClient, close } = await connect({ cwd })
+
+    try {
+      const result = await mcpClient.callTool({ name: 'get_project_registries', arguments: {} })
+
+      expect(result.isError).not.toBe(true)
+      expect(result.content).toEqual([{
+        type: 'text',
+        text: expect.stringContaining('- @acme'),
+      }])
+      expect(getRegistriesConfig).toHaveBeenCalledWith(cwd)
+      expect(detectPackageManager).toHaveBeenCalledWith(cwd)
+      expect(detectPackageManager).not.toHaveBeenCalledWith(process.cwd())
+    }
+    finally {
+      await close()
+    }
+  })
+
+  it.each([
+    ['search_items_in_registries', { registries: ['@acme'], query: 'button' }],
+    ['list_items_in_registries', { registries: ['@acme'] }],
+    ['view_items_in_registries', { items: ['@acme/button'] }],
+    ['get_item_examples_from_registries', { registries: ['@acme'], query: 'button' }],
+  ])('%s reads registries from the cwd option', async (name, args) => {
+    const { client: mcpClient, close } = await connect({ cwd })
+
+    try {
+      const result = await mcpClient.callTool({ name, arguments: args })
+
+      expect(result.isError).not.toBe(true)
+      expect(getRegistriesConfig).toHaveBeenCalledWith(cwd)
+      expect(getRegistriesConfig).not.toHaveBeenCalledWith(process.cwd())
+    }
+    finally {
+      await close()
+    }
+  })
+
+  it.each([
+    ['search_items_in_registries', { registries: ['@acme'], query: 'button' }],
+    ['get_add_command_for_items', { items: ['@acme/button'] }],
+  ])('%s builds add commands for the cwd option', async (name, args) => {
+    const { client: mcpClient, close } = await connect({ cwd })
+
+    try {
+      const result = await mcpClient.callTool({ name, arguments: args })
+
+      expect(result.isError).not.toBe(true)
+      expect(result.content).toEqual([{
+        type: 'text',
+        text: expect.stringContaining('pnpm shadcn-vue add @acme/button'),
+      }])
+      expect(detectPackageManager).toHaveBeenCalledWith(cwd)
+      expect(detectPackageManager).not.toHaveBeenCalledWith(process.cwd())
+    }
+    finally {
+      await close()
+    }
+  })
+
+  it('defaults to process.cwd() when no cwd is given', async () => {
+    const { client: mcpClient, close } = await connect()
+
+    try {
+      await mcpClient.callTool({ name: 'get_project_registries', arguments: {} })
+
+      expect(getRegistriesConfig).toHaveBeenCalledWith(process.cwd())
+      expect(detectPackageManager).toHaveBeenCalledWith(process.cwd())
+    }
+    finally {
+      await close()
+    }
+  })
 })
