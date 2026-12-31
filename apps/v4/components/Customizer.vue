@@ -30,7 +30,7 @@ const availableThemes = computed(() => getThemesForBaseColor(baseColor.value))
   <Card
     ref="anchorRef"
     size="sm"
-    class="dark top-24 right-12 isolate z-10 max-h-full min-h-0 w-full self-start rounded-2xl bg-card/90 shadow-xl backdrop-blur-xl md:w-(--customizer-width)"
+    class="top-24 right-12 isolate z-10 max-h-full min-h-0 w-full self-start rounded-2xl bg-card/90 shadow-xl backdrop-blur-xl md:w-(--customizer-width)"
   >
     <CardHeader class="hidden items-center justify-between gap-2 border-b md:flex">
       <MainMenu />
