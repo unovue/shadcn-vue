@@ -3,7 +3,7 @@ import type { VariantProps } from 'class-variance-authority'
 import type { ToggleGroupRootEmits, ToggleGroupRootProps } from 'reka-ui'
 import type { HTMLAttributes } from 'vue'
 import type { toggleVariants } from '@/styles/reka-lyra/ui/toggle'
-import { reactiveOmit } from '@vueuse/core'
+import { reactiveOmit, reactivePick } from '@vueuse/core'
 import { cn } from 'cn'
 import { ToggleGroupRoot, useForwardPropsEmits } from 'reka-ui'
 import { provide } from 'vue'
@@ -17,15 +17,12 @@ const props = withDefaults(defineProps<ToggleGroupRootProps & {
   spacing?: number
 }>(), {
   spacing: 0,
+  orientation: 'horizontal',
 })
 
 const emits = defineEmits<ToggleGroupRootEmits>()
 
-provide('toggleGroup', {
-  variant: props.variant,
-  size: props.size,
-  spacing: props.spacing,
-})
+provide('toggleGroup', reactivePick(props, 'variant', 'size', 'spacing'))
 
 const delegatedProps = reactiveOmit(props, 'class', 'size', 'variant')
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
@@ -38,6 +35,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     :data-size="size"
     :data-variant="variant"
     :data-spacing="spacing"
+    :data-orientation="orientation"
     :style="{
       '--gap': spacing,
     }"
